@@ -1,0 +1,214 @@
+# Preconstruction Deals — Decap CMS configuration
+# ---------------------------------------------------------------------------
+# HOW TO FINISH SETUP (see decap-admin-setup.md in the cloudflare-site folder):
+#   1. Put this whole site in a GitHub repo.
+#   2. Replace YOUR_GITHUB_USERNAME below with your GitHub username.
+#   3. Deploy the OAuth Worker in ../oauth-worker/ and replace
+#      YOUR_WORKER_URL below with your Worker address.
+#   4. Connect the repo to Cloudflare Pages (git-based deploy, not Upload).
+#   5. Open https://<your-domain>/admin/ and log in with GitHub.
+# If you host on Netlify instead, delete the base_url and auth_endpoint lines:
+# Netlify provides GitHub OAuth built in.
+# ---------------------------------------------------------------------------
+
+backend:
+  name: github
+  repo: sidhujas4u/preconstruction-deals
+  branch: main
+  base_url: https://builders-property-hub-oauth.sidhujas4u.workers.dev
+  auth_endpoint: auth
+
+# Lets you edit locally with `npx decap-server` without logging in.
+# Has no effect on the live site.
+local_backend: true
+
+# Uploaded files are committed to the images/ folder in the repo.
+# The public path written into projects.json is /images/<file> — the site
+# accepts both "images/..." and "/images/..." cover paths.
+media_folder: "images"
+public_folder: "/images"
+
+collections:
+  - name: "projects"
+    label: "Projects"
+    files:
+      - name: "projects"
+        label: "All projects"
+        file: "projects.json"
+        fields:
+          - name: "projects"
+            label: "Projects"
+            label_singular: "Project"
+            widget: "list"
+            fields:
+              - name: "featured"
+                label: "Show on homepage (Featured)"
+                widget: "boolean"
+                default: true
+                required: false
+                hint: "On shows the project in the Featured section on the homepage. Off hides it there — it still appears on the All Projects page."
+              - name: "slug"
+                label: "Slug (web address)"
+                widget: "string"
+                required: true
+                pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', "Lowercase letters, numbers and hyphens only, e.g. cornerstone"]
+                hint: "This becomes project.html?id=cornerstone. Never change it after publishing — links and posts use it."
+              - name: "name"
+                label: "Project name"
+                widget: "string"
+                required: true
+              - name: "city"
+                label: "City"
+                widget: "string"
+                required: true
+              - name: "type"
+                label: "Property type"
+                widget: "select"
+                options: ["Townhouse", "Condo", "Detached", "Semi-Detached", "Commercial"]
+                required: true
+              - name: "builder"
+                label: "Builder"
+                widget: "string"
+                required: true
+              - name: "status"
+                label: "Status"
+                widget: "select"
+                options: ["selling", "coming soon", "sold out"]
+                default: "selling"
+                required: true
+                hint: "'selling' shows as Now Selling on the project page."
+              - name: "priceFrom"
+                label: "Price from ($)"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                required: false
+                hint: "Exact starting price in dollars, e.g. 619990. Leave empty if you only have a text price — use Price text below."
+              - name: "priceTo"
+                label: "Price to ($)"
+                widget: "number"
+                value_type: "int"
+                min: 0
+                required: false
+              - name: "priceText"
+                label: "Price text (if no exact price)"
+                widget: "string"
+                required: false
+                hint: "Shown instead of a number price, e.g. 'From the mid $400s'."
+              - name: "beds"
+                label: "Bedrooms"
+                widget: "string"
+                required: false
+                hint: "e.g. 2-3 or 2"
+              - name: "baths"
+                label: "Bathrooms"
+                widget: "string"
+                required: false
+                hint: "e.g. 2.5-3.5 or 2"
+              - name: "sqft"
+                label: "Size (sq ft)"
+                widget: "string"
+                required: false
+                hint: "e.g. 1235-2390"
+              - name: "completion"
+                label: "Completion / occupancy"
+                widget: "string"
+                required: false
+                hint: "e.g. 2028 or Apr/May 2027"
+              - name: "address"
+                label: "Address"
+                widget: "string"
+                required: false
+              - name: "description"
+                label: "Description"
+                widget: "text"
+                required: true
+              - name: "highlights"
+                label: "Highlights"
+                widget: "list"
+                required: false
+                field: { name: "highlight", label: "Highlight", widget: "string" }
+              - name: "amenities"
+                label: "Amenities"
+                widget: "list"
+                required: false
+                field: { name: "amenity", label: "Amenity", widget: "string" }
+              - name: "cover"
+                label: "Cover photo"
+                widget: "image"
+                required: true
+                hint: "Main photo shown on the homepage, the browse page and the project page."
+              - name: "gallery"
+                label: "More photos"
+                widget: "list"
+                required: false
+                field: { name: "photo", label: "Photo", widget: "image" }
+              - name: "floorplans"
+                label: "Floor plans"
+                widget: "list"
+                required: false
+                fields:
+                  - name: "name"
+                    label: "Floor plan name"
+                    widget: "string"
+                    hint: "e.g. The Archdale — 1,450 sq ft"
+                  - name: "file"
+                    label: "Floor plan file (image or PDF)"
+                    widget: "file"
+                    media_folder: "images/floorplans"
+                    public_folder: "/images/floorplans"
+  - name: "landing-pages"
+    label: "Landing Pages"
+    files:
+      - name: "landing-pages"
+        label: "All landing pages"
+        file: "landing-pages.json"
+        fields:
+          - name: "landingPages"
+            label: "Landing Pages"
+            label_singular: "Landing Page"
+            widget: "list"
+            fields:
+              - name: "slug"
+                label: "Slug (web address)"
+                widget: "string"
+                required: true
+                pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', "Lowercase letters, numbers and hyphens only, e.g. guelph-towns-399"]
+                hint: "Page opens at lp.html?id=<slug>. Never change after sharing the link."
+              - name: "headline"
+                label: "Headline"
+                widget: "string"
+                required: true
+              - name: "subheadline"
+                label: "Subheadline"
+                widget: "string"
+                required: false
+              - name: "heroImage"
+                label: "Hero image"
+                widget: "image"
+                required: false
+              - name: "price"
+                label: "Price text"
+                widget: "string"
+                required: false
+                hint: "e.g. From $399,900*"
+              - name: "city"
+                label: "City"
+                widget: "string"
+                required: false
+              - name: "bullets"
+                label: "Bullet points"
+                widget: "list"
+                required: false
+                field: { name: "bullet", label: "Bullet", widget: "string" }
+              - name: "ctaText"
+                label: "Call-to-action text"
+                widget: "string"
+                required: false
+                default: "Get Pricing & Floor Plans"
+              - name: "active"
+                label: "Active (page live)"
+                widget: "boolean"
+                default: true
+                required: false
+                hint: "Off hides the page (visitors see 'not available')."
