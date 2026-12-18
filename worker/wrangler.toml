@@ -1,0 +1,14 @@
+# Preconstruction Deals leads Worker — see README-DEPLOY.md for setup.
+name = "preconstruction-deals-leads"
+main = "leads-worker.js"
+compatibility_date = "2026-12-16"
+
+# Route on the live domain (uncomment after domain is on Cloudflare):
+# routes = [{ pattern = "preconstructiondeals.ca/api/*", zone_name = "preconstructiondeals.ca" }]
+
+[[kv_namespaces]]
+binding = "LEADS_KV"
+# TODO: replace with the id from: wrangler kv namespace create LEADS_KV
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secret (do NOT put the value here): wrangler secret put ADMIN_TOKEN
