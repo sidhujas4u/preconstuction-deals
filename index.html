@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preconstruction Deals — Ontario Pre-Construction Homes</title>
+<meta name="description" content="Exclusive Preconstruction Opportunities — first access to pricing, floor plans, unit availability and the best incentives on pre-construction projects across Ontario.">
+<link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img class="brand-logo" src="images/logo-symbol-transparent.png" alt="Preconstruction Deals logo"><span class="brand-name">Preconstruction <span class="gold">Deals</span></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="#contact">Contact</a>
+      <span class="header-social"><a href="https://www.facebook.com/profile.php?id=61571030454583" target="_blank" rel="noopener" aria-label="Facebook">f</a><a href="https://www.instagram.com/preconstructiondeals4u/" target="_blank" rel="noopener" aria-label="Instagram">◎</a><a href="https://www.tiktok.com/@preconstructiondeals4u" target="_blank" rel="noopener" aria-label="TikTok">♪</a></span><a class="nav-call" href="tel:+14164755056">416-475-5056</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="images/hero.webp"><source src="videos/hero-video.mp4" type="video/mp4"></video>
+  <div class="wrap hero-inner">
+    <p class="eyebrow">Exclusive Preconstruction Opportunities</p>
+    <h1>Build Your Future Starts Here</h1>
+    <p class="hero-tag">Handpicked new-release homes across Ontario — VIP pricing, floor plans and allocations before public launch.</p>
+    <p class="hero-actions"><a class="btn btn-gold" href="#projects">Browse Projects</a> <a class="btn btn-light" href="tel:+14164755056">Call 416-475-5056</a></p>
+  </div>
+</section>
+<section class="types">
+  <div class="wrap">
+    <h2>Property Types We Offer</h2>
+    <p class="section-sub">Explore diverse real estate opportunities across Ontario in pre-construction</p>
+    <div class="type-grid">
+<button class="type-card" type="button" data-type-filter="Townhouse"><img src="images/type-townhouse.jpg" alt="Townhouse homes" loading="lazy"><span>Townhouse</span></button>
+<button class="type-card" type="button" data-type-filter="Condo"><img src="images/type-condo.jpg" alt="Condo homes" loading="lazy"><span>Condo</span></button>
+<button class="type-card" type="button" data-type-filter="Detached"><img src="images/type-detached.jpg" alt="Detached homes" loading="lazy"><span>Detached</span></button>
+<button class="type-card" type="button" data-type-filter="Semi-Detached"><img src="images/type-semi-detached.webp" alt="Semi-Detached homes" loading="lazy"><span>Semi-Detached</span></button>
+<button class="type-card" type="button" data-type-filter="Commercial"><img src="images/type-commercial.webp" alt="Commercial properties" loading="lazy"><span>Commercial</span></button>
+    </div>
+  </div>
+</section>
+<section class="featured" id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <p class="section-sub" id="project-count">Handpicked new-release homes across Ontario — VIP pricing before public launch</p>
+    <div class="filters">
+      <label>City
+        <select id="city-filter"><option value="">All cities</option></select>
+      </label>
+      <label>Property type
+        <select id="type-filter">
+          <option value="">All types</option>
+          <option>Townhouse</option>
+          <option>Condo</option>
+          <option>Detached</option>
+          <option>Semi-Detached</option>
+          <option>Commercial</option>
+        </select>
+      </label>
+    </div>
+    <p class="filter-count" id="filter-count" role="status"></p>
+    <div class="toggle-wrap">
+      <div class="view-toggle" role="group" aria-label="Choose how projects are shown">
+        <button type="button" id="view-carousel" class="active" aria-pressed="true">Slideshow carousel</button>
+        <button type="button" id="view-grid" aria-pressed="false">Grid view</button>
+      </div>
+      <p class="demo-note">One project at a time, full screen and auto-playing — use the arrows or swipe. Switch to Grid view anytime.</p>
+    </div>
+    <div class="carousel-demo" id="carousel-demo" role="region" aria-roledescription="carousel" aria-label="Projects slideshow">
+      <div class="carousel-stage" id="carousel-stage" tabindex="0" aria-label="Project slideshow. Use left and right arrow keys to change project.">
+        <div class="carousel-slide">
+          <div class="carousel-media">
+            <img id="car-img" src="images/creekview-collective.webp" alt="Creekview Collective in Milton">
+            <span class="carousel-counter" id="car-counter"></span>
+          </div>
+          <div class="carousel-info" id="car-info">
+            <p class="card-meta"><span class="badge" id="car-badge"></span><span class="card-city" id="car-city"></span></p>
+            <h3 id="car-title"></h3>
+            <p class="carousel-builder" id="car-builder"></p>
+            <p class="carousel-price" id="car-price"></p>
+            <p class="carousel-specs" id="car-specs"></p>
+            <p class="carousel-desc" id="car-desc"></p>
+            <ul class="carousel-highlights" id="car-highlights"></ul>
+            <p class="carousel-actions">
+              <a class="btn btn-gold" id="car-view" href="projects.html">View project</a>
+              <a class="btn btn-whatsapp" id="car-whatsapp" href="https://wa.me/14164755056" target="_blank" rel="noopener">WhatsApp</a>
+            </p>
+          </div>
+        </div>
+        <button class="carousel-nav carousel-prev" type="button" id="car-prev" aria-label="Previous project">&#8249;</button>
+        <button class="carousel-nav carousel-next" type="button" id="car-next" aria-label="Next project">&#8250;</button>
+        <div class="carousel-progress" aria-hidden="true"><div class="carousel-progress-bar" id="car-progress"></div></div>
+      </div>
+      <div class="carousel-controls">
+        <button type="button" id="car-playpause" aria-pressed="false">Pause slideshow</button>
+        <span class="carousel-status" id="car-status"></span>
+      </div>
+    </div>
+    <div class="card-grid" id="featured-projects" hidden>
+      <!-- Project cards are rendered from projects.json by app.js — add or edit projects in /admin/ -->
+    </div>
+    <p class="no-results" id="no-results" hidden>No projects match those filters. Call <a href="tel:+14164755056">416-475-5056</a> and we will find you options.</p>
+    <p class="center"><a class="btn btn-dark" href="projects.html">Browse All Projects</a></p>
+  </div>
+</section>
+<section class="testimonials">
+  <div class="wrap">
+    <h2>Why Buy With Preconstruction Deals</h2>
+    <p class="section-sub">Pre-construction across Ontario — first access, straight answers</p>
+    <div class="testi-grid">
+      <figure class="testimonial"><blockquote>First access to VIP price lists, floor plans and allocations on new releases.</blockquote><figcaption><strong>VIP access</strong><span>New releases</span></figcaption></figure>
+      <figure class="testimonial"><blockquote>Ask about cashback incentives on your pre-construction purchase.</blockquote><figcaption><strong>Cashback incentives</strong><span>Ask for details</span></figcaption></figure>
+      <figure class="testimonial"><blockquote>Handpicked new-release homes across Ontario — towns, semis, detached, condos and commercial.</blockquote><figcaption><strong>Ontario</strong><span>Handpicked releases</span></figcaption></figure>
+      <figure class="testimonial"><blockquote>Call 416-475-5056 for pricing, floor plans and the best deals on a project.</blockquote><figcaption><strong>Talk to us</strong><span>416-475-5056</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>Interested in a Project?</h2>
+    <p>Submit your contact information to get exclusive access to pricing, floor plans, and the best incentives on pre-construction projects across Ontario.</p>
+    <div class="pd-lead-form"></div>
+    <p class="contact-actions"><a class="btn btn-gold" href="tel:+14164755056">Call 416-475-5056</a> <a class="btn btn-whatsapp" href="https://wa.me/14164755056" target="_blank" rel="noopener">Chat on WhatsApp</a> <a class="btn btn-outline" href="mailto:precondeals4u@gmail.com">Email us</a></p>
+    <p class="contact-details">416-475-5056 &nbsp;&middot;&nbsp; <a href="mailto:precondeals4u@gmail.com">precondeals4u@gmail.com</a><br>6980 Maritz Dr Unit 8, Mississauga, ON L5W1Z3</p>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand"><img class="footer-logo" src="images/logo-symbol-transparent.png" alt="Preconstruction Deals logo">Preconstruction&nbsp;<span class="gold">Deals</span></p>
+      <p>Exclusive Preconstruction Opportunities. First access to pricing, floor plans, availability and the best incentives.</p>
+    </div>
+    <div>
+      <p><strong>Contact</strong></p>
+      <p><a href="tel:+14164755056">416-475-5056</a><br><a href="mailto:precondeals4u@gmail.com">precondeals4u@gmail.com</a><br>6980 Maritz Dr Unit 8, Mississauga, ON L5W1Z3</p>
+    </div>
+    <div>
+      <p><strong>Explore</strong></p>
+      <p><a href="index.html">Home</a><br><a href="projects.html">All projects</a><br><a href="privacy.html">Privacy Policy</a></p>
+    </div>
+    <div>
+      <p><strong>Follow Us</strong></p>
+      <p><a href="https://www.facebook.com/profile.php?id=61571030454583" target="_blank" rel="noopener">Facebook</a><br><a href="https://www.instagram.com/preconstructiondeals4u/" target="_blank" rel="noopener">Instagram</a><br><a href="https://www.tiktok.com/@preconstructiondeals4u" target="_blank" rel="noopener">TikTok</a></p>
+    </div>
+  </div>
+  <p class="copyright">&copy; 2026 Preconstruction Deals. All rights reserved.</p>
+</footer>
+<!-- Lead gate: project cards open this modal until the visitor submits the form -->
+<div class="gate-modal" id="lead-gate" hidden role="dialog" aria-modal="true" aria-labelledby="lead-gate-title">
+  <div class="gate-backdrop" data-gate-close></div>
+  <div class="gate-box">
+    <button class="gate-close" type="button" data-gate-close aria-label="Close">&times;</button>
+    <img class="gate-logo" src="images/logo-full-transparent.png" alt="Preconstruction Deals logo">
+    <h2 id="lead-gate-title">Get Exclusive Access</h2>
+    <p>Enter your details to unlock pricing, floor plans, and the best incentives.</p>
+    <div id="gate-form"></div>
+    <p class="gate-fallback">Form not loading? Call <a href="tel:+14164755056">416-475-5056</a>.</p>
+  </div>
+</div>
+<a class="wa-float" href="https://wa.me/14164755056" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+</a>
+<script src="app.js"></script>
+<!--Start of Tawk.to Script-->
+<!-- TODO (Jas): replace property id with Preconstruction Deals' own Tawk.to property (same login, Add Property). -->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/69cfb59cd7942e1c3007d3d3/default';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s1.id='tawkto-script';
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+<script>
+/* Hero video ends on a contact-info slide (the last ~4 seconds). Fade the
+   hero headline/buttons out just before it arrives so that slide shows
+   clean, then fade them back in when the video loops. */
+(function(){
+  var hero=document.querySelector(".hero");
+  var video=document.querySelector(".hero-video");
+  var inner=document.querySelector(".hero-inner");
+  if(!hero||!video||!inner)return;
+  var FADE_LEAD=4.4; /* seconds from the end: slide starts at ~4.0s left, fade takes .45s */
+  var SLIDE_LEAD=4.0; /* the contact slide itself */
+  function syncHeroText(){
+    var d=video.duration;
+    if(!isFinite(d)||d<=FADE_LEAD)return;
+    var showEnd=video.currentTime>=d-FADE_LEAD;
+    hero.classList.toggle("end-slide-shown",video.currentTime>=d-SLIDE_LEAD);
+    if(showEnd===hero.classList.contains("end-slide"))return;
+    hero.classList.toggle("end-slide",showEnd);
+    if(showEnd){
+      if("inert" in inner)inner.inert=true;
+      inner.setAttribute("aria-hidden","true");
+    }else{
+      inner.removeAttribute("aria-hidden");
+      if("inert" in inner)inner.inert=false;
+    }
+  }
+  video.addEventListener("timeupdate",syncHeroText);
+  video.addEventListener("seeked",syncHeroText);
+  video.addEventListener("loadedmetadata",syncHeroText);
+  /* timeupdate fires only a few times a second; poll while playing so the fade lands on the slide change */
+  setInterval(function(){if(!video.paused)syncHeroText();},50);
+})();
+</script></body>
+</html>
