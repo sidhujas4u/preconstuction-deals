@@ -13,7 +13,7 @@
 
 backend:
   name: github
-  repo: sidhujas4u/preconstruction-deals
+  repo: sidhujas4u/preconstuction-deals
   branch: main
   base_url: https://builders-property-hub-oauth.sidhujas4u.workers.dev
   auth_endpoint: auth
