@@ -1,0 +1,113 @@
+# Preconstruction Deals — Cloudflare Pages site
+
+A complete static website (HTML/CSS/JS only, no build step, no backend) with the
+same 50 projects as the Builders Property Hub site. All prices, dates and facts
+come from the builder-verified project data — nothing invented.
+
+## What's in this folder
+- `index.html` — homepage (hero, property types, all 50 projects, testimonials, contact)
+- `projects.html` — browse all 50 projects, filter by city or type
+- `project.html?id=<slug>` — project detail page (reads `projects.json`)
+- `projects.json` — all 50 projects (slug, name, city, type, builder, status, prices, beds/baths/sqft, completion, address, description, highlights, cover)
+- `styles.css`, `app.js` — styling and the city/type filter + detail-page logic
+- `images/` — project covers, logo, hero and property-type photos
+
+## Deploy (free)
+1. **Create a free Cloudflare account** at https://dash.cloudflare.com/sign-up (no card needed).
+2. In the dashboard go to **Workers & Pages → Create → Pages → Connect to Git**
+   (or Upload assets for a quick test). For the git deploy, create a GitHub repo
+   named `preconstruction-deals`, upload this folder, then connect it in
+   Cloudflare. Give the project a name (e.g. `preconstruction-deals`), then
+   **Deploy**. You will get a free address like
+   `https://preconstruction-deals.sidhujas4u.workers.dev`. Open it and check the
+   50 projects load.
+3. **Connect your domain:** once the domain is purchased, in the Cloudflare
+   project go to **Custom domains → Set up a custom domain** and enter the new
+   domain. Cloudflare will show you a CNAME record to add.
+4. **In GoDaddy** (Domain Portfolio → your new domain → DNS), add the CNAME
+   Cloudflare shows (host `www` — Cloudflare will also handle the root domain).
+   DNS usually works within a few minutes, sometimes up to a few hours.
+5. **Turn OFF any GoDaddy forwarding/masking** for the new domain once the
+   Cloudflare site is live (Domain Portfolio → domain → DNS → Forwarding → remove
+   it). Masking is what caused the blank page on the other site — the domain must
+   point at Cloudflare, not forward elsewhere.
+6. **Verify:** open the new domain on your phone — the site should load with all
+   50 projects. The address bar stays on the new domain.
+
+## Admin (edit projects yourself)
+The site has a Decap CMS admin panel: open `/admin/` on the live site and
+log in with GitHub. Full setup — GitHub repo, login Worker, Cloudflare Pages
+git deploy — is in `../decap-admin-setup.md`. It needs a free GitHub account
+and a few steps from you; everything else is already built in, including
+`admin/index.html` and `admin/config.yml` in this folder.
+
+## Notes
+- The old site's contact form has no backend here — enquiries go by phone
+  (416-475-5056) or email (builderspropertyhub@gmail.com) via the tap-to-call /
+  tap-to-email buttons, until a form service is added.
+- To add or edit a project, use the `/admin/` panel (see above). Without the
+  admin, edit `projects.json` — the homepage, the All Projects page and the
+  project pages all render from that one file now, so no card HTML needs
+  editing — then re-deploy (git push if connected, or re-upload the folder
+  in Cloudflare Pages).
+- This site shares the same HubSpot form and Tawk.to chat as the Builders
+  Property Hub site, so leads and chats from both sites land in the same
+  places. A separate HubSpot form can be made later if the leads need to be
+  told apart by site.
+- **Do not overwrite `admin/`, `app.js`, `index.html`, `projects.html` or
+  `styles.css` when refreshing `projects.json`** — those carry the admin
+  wiring and the data-driven listings.
+- Free Cloudflare Pages limits are generous for this site (unlimited bandwidth,
+  500 builds/month). No monthly charge.
+
+## Backend features (built 2026-12-16, local only until deployed)
+
+### Custom lead form (no HubSpot branding)
+`app.js` renders the black/gold form (contact section, lead-gate popup, and
+landing pages) and submits to HubSpot's submissions API. Constants at the top
+of the form section in `app.js`: `HS_PORTAL` / `HS_FORM` — **TODO: replace
+with Preconstruction Deals' own HubSpot form** (currently the BPH values, so
+leads land in the BPH form). Also add `preconstructiondeals.ca` to HubSpot
+Settings → Tracking → site domains, or submissions land in blocked/spam.
+
+### Lead storage CRM (Cloudflare Worker + KV)
+Every form submit also POSTs to `/api/leads` (fire-and-forget; HubSpot stays
+primary). `worker/leads-worker.js` stores leads in KV and serves them to
+`admin/leads.html` (token prompt, search, CSV export).
+Setup:
+1. `cd worker && wrangler kv namespace create LEADS_KV` → paste the id into
+   `wrangler.toml` (`REPLACE_WITH_KV_NAMESPACE_ID`).
+2. `wrangler secret put ADMIN_TOKEN` → choose a long random token (this is
+   what you type into admin/leads.html; never commit it).
+3. Uncomment the `routes` line in `wrangler.toml` once
+   `preconstructiondeals.ca` is a zone on this Cloudflare account.
+4. `wrangler deploy`. Verify: open `https://preconstructiondeals.ca/admin/leads.html`,
+   enter the token, submit a test lead on the site, reload the leads page.
+   (Dashboard alternative: Workers & Pages → Create Worker, paste the script,
+   add KV binding `LEADS_KV`, add secret `ADMIN_TOKEN`, add route
+   `preconstructiondeals.ca/api/*`.)
+
+### Landing pages
+Admin → **Landing Pages** edits `landing-pages.json`. Each entry is live at
+`lp.html?id=<slug>` when Active is on (hero, price, bullets, lead form,
+WhatsApp/call). One inactive example entry is seeded — edit or delete it.
+Property uploads stay in Admin → **Projects** (edits `projects.json`, 43
+projects synced from Builders Property Hub on 2026-12-16).
+
+### Remaining TODOs before launch
+- [ ] GitHub repo `sidhujas4u/preconstruction-deals` + push this folder
+      (admin/config.yml already points there; OAuth worker base_url reuses
+      the BPH one — confirm the GitHub OAuth app callback covers this repo,
+      or create a second OAuth app + worker).
+- [ ] Cloudflare: connect repo (Workers/Pages git deploy), attach domain
+      `preconstructiondeals.ca` (bought 2026-12-05) root + www.
+- [ ] HubSpot: create PD form, swap `HS_PORTAL`/`HS_FORM` in `app.js`,
+      add domain to HubSpot site domains, test a lead.
+- [ ] Tawk.to: same login → Add Property for preconstructiondeals.ca,
+      replace property id `69cfb59cd7942e1c3007d3d3` in index/projects/
+      project/lp.html (marked TODO) so chats label by site in one app.
+- [x] Email precondeals4u@gmail.com and tagline "Exclusive
+      Preconstruction Opportunities" / headline "Build Your Future Starts
+      Here" set 2026-12-16 (from Jas's profile cover). Hero video logo is
+      a transparent watermark, no black box (Jas, 2026-12-16).
+- [ ] Leads Worker: KV namespace, ADMIN_TOKEN secret, route, deploy (above).
