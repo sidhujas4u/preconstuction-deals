@@ -1,0 +1,509 @@
+// Preconstruction Deals — project listings rendered from projects.json,
+// city/type filter (projects.html) and project detail rendering (project.html).
+// No dependencies. projects.json may be a bare array or {"projects": [...]} —
+// Decap CMS writes the {"projects": [...]} shape.
+(function () {
+  "use strict";
+  var params = new URLSearchParams(window.location.search);
+
+  function money(n) { return "$" + n.toLocaleString("en-CA"); }
+
+  function priceLabel(p) {
+    if (p.priceFrom != null && p.priceTo != null) return "From " + money(p.priceFrom) + " \u2013 " + money(p.priceTo);
+    if (p.priceFrom != null) return "From " + money(p.priceFrom);
+    return p.priceText || "";
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // Paths are stored as "images/..." by the site and "/images/..." by the CMS;
+  // the site is served from the domain root, so both work — normalise to one.
+  function normPath(src) {
+    src = String(src || "");
+    return src.charAt(0) === "/" ? src.slice(1) : src;
+  }
+
+  function fmtRange(s) {
+    // "1235-2390" -> "1,235–2,390"; "2-3" -> "2–3"; "2.5" stays "2.5".
+    return String(s).split("-").map(function (part) {
+      var n = Number(part);
+      return isNaN(n) ? part : n.toLocaleString("en-CA");
+    }).join("–");
+  }
+
+  function specsText(p) {
+    var parts = [];
+    if (p.beds) parts.push(fmtRange(p.beds) + " Beds");
+    if (p.baths) parts.push(fmtRange(p.baths) + " Baths");
+    if (p.sqft) parts.push(fmtRange(p.sqft) + " sq ft");
+    return parts.join(" · ");
+  }
+
+  function cardHtml(p) {
+    var specs = specsText(p);
+    var price = priceLabel(p);
+    return (
+      '<article class="card" data-city="' + esc(p.city) + '" data-type="' + esc(p.type) + '">' +
+        '<a class="card-img" href="project.html?id=' + esc(p.slug) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(normPath(p.cover)) + '" alt="' + esc(p.name) + " in " + esc(p.city) + '" loading="lazy"></a>' +
+        '<div class="card-body">' +
+          '<p class="card-meta"><span class="badge">' + esc(p.type) + '</span><span class="card-city">' + esc(p.city) + "</span></p>" +
+          '<h3><a href="project.html?id=' + esc(p.slug) + '">' + esc(p.name) + "</a></h3>" +
+          '<p class="card-builder">' + esc(p.builder) + "</p>" +
+          (price ? '<p class="card-price">' + esc(price) + "</p>" : "") +
+          (specs ? '<p class="card-specs">' + esc(specs) + "</p>" : "") +
+          '<p><a class="card-link" href="project.html?id=' + esc(p.slug) + '">View project →</a></p>' +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function loadProjects() {
+    return fetch("projects.json").then(function (r) { return r.json(); }).then(function (data) {
+      if (Array.isArray(data)) return data;
+      return (data && data.projects) || [];
+    });
+  }
+
+  function loadFailHtml() {
+    return '<p class="no-results">Projects could not be loaded. Please check your connection and try again, or call us at <a href="tel:+14164755056">416-475-5056</a>.</p>';
+  }
+
+  // ---- lead gate: "Get Exclusive Access" modal (matches the Manus site) ----
+  // Visitors who have not submitted a lead form are gated before viewing a
+  // project. Once they submit (gate form or any contact form), the flag is
+  // stored in localStorage and the gate stops appearing.
+  var GATE_KEY = "pd_lead";
+  var gateModal = document.getElementById("lead-gate");
+  var gateFormBox = document.getElementById("gate-form");
+  var gateFormCreated = false;
+  var pendingSlug = null;
+
+
+  // ---- custom lead form: no HubSpot branding (same pattern as BPH site) ----
+  // TODO (Jas): replace with Preconstruction Deals' OWN HubSpot portal/form IDs.
+  // Until then these are the Builders Property Hub values, so leads land in the
+  // BPH HubSpot form. Create a form in HubSpot, then swap both constants.
+  var HS_PORTAL = "7505274"; // TODO: PD portal id
+  var HS_FORM = "77e7d9a8-8c13-4be3-aa25-67ede8a65fce"; // TODO: PD form id
+  function leadFormHtml() {
+    return '<form class="pd-form" novalidate>' +
+      '<label>First name *<input name="firstname" type="text" required autocomplete="given-name"></label>' +
+      '<label>Email *<input name="email" type="email" required autocomplete="email"></label>' +
+      '<label>Mobile phone number *<input name="mobilephone" type="tel" required autocomplete="tel"></label>' +
+      '<label>Interest *<select name="interest" required>' +
+      '<option value="">Please Select</option>' +
+      '<option>Townhome Pricing and Floorplans</option>' +
+      '<option>Detached Pricing and Floorplans</option>' +
+      '<option>Current Availabilty</option>' +
+      '<option>VIP release Appointment</option>' +
+      '</select></label>' +
+      '<button type="submit">Submit</button>' +
+      '<p class="pd-form-msg" role="status"></p></form>';
+  }
+  function wireLeadForm(box, onSuccess) {
+    if (!box || box.dataset.wired) return;
+    box.dataset.wired = "1";
+    box.innerHTML = leadFormHtml();
+    var form = box.querySelector("form");
+    var msg = box.querySelector(".pd-form-msg");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var fd = new FormData(form);
+      var values = {};
+      ["firstname","email","mobilephone","interest"].forEach(function (n) {
+        values[n] = String(fd.get(n) || "").trim();
+      });
+      var fields = Object.keys(values).map(function (n) {
+        return { objectTypeId: "0-1", name: n, value: values[n] };
+      });
+      if (fields.some(function (f) { return !f.value; })) {
+        msg.textContent = "Please fill in all fields."; msg.className = "pd-form-msg err"; return;
+      }
+      var btn = form.querySelector("button");
+      btn.disabled = true; btn.textContent = "Submitting...";
+      // Lead storage CRM copy (fire-and-forget; HubSpot below stays primary).
+      // Works once the Worker in worker/ is deployed with LEADS_KV bound.
+      try {
+        fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({}, values,
+            { page: window.location.href, site: "preconstruction-deals" })) }).catch(function(){});
+      } catch (err) {}
+      var hutk = (document.cookie.match(/hubspotutk=([^;]+)/) || [])[1];
+      var payload = { fields: fields, context: { pageUri: window.location.href, pageName: document.title } };
+      if (hutk) payload.context.hutk = hutk;
+      fetch("https://api.hsforms.com/submissions/v3/integration/submit/" + HS_PORTAL + "/" + HS_FORM, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) throw new Error("submit failed");
+        setLead();
+        box.innerHTML = '<p class="pd-form-msg ok">Thanks for submitting the form.</p>';
+        if (onSuccess) onSuccess();
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = "Submit";
+        msg.textContent = "Something went wrong. Please call us at 416-475-5056.";
+        msg.className = "pd-form-msg err";
+      });
+    });
+  }
+  document.querySelectorAll(".pd-lead-form").forEach(function (box) { wireLeadForm(box); });
+  // Exposed for lp.html landing pages (same form, same gate flag).
+  window.PD_wireLeadForm = wireLeadForm;
+
+  function hasLead() {
+    try { return !!window.localStorage.getItem(GATE_KEY); } catch (e) { return false; }
+  }
+
+  function setLead() {
+    try { window.localStorage.setItem(GATE_KEY, "1"); } catch (e) {}
+  }
+
+  function openGate(slug) {
+    if (!gateModal) return;
+    pendingSlug = slug || null;
+    gateModal.hidden = false;
+    document.body.classList.add("gate-open");
+    if (!gateFormCreated && gateFormBox) {
+      gateFormCreated = true;
+      wireLeadForm(gateFormBox, function () {
+        var slugToOpen = pendingSlug;
+        pendingSlug = null;
+        closeGate();
+        if (slugToOpen && !document.getElementById("project-detail")) {
+          window.location.href = "project.html?id=" + encodeURIComponent(slugToOpen);
+        }
+      });
+    }
+  }
+
+  function closeGate() {
+    if (!gateModal) return;
+    gateModal.hidden = true;
+    document.body.classList.remove("gate-open");
+    pendingSlug = null;
+  }
+
+  if (gateModal) {
+    gateModal.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("[data-gate-close]")) closeGate();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !gateModal.hidden) closeGate();
+    });
+  }
+
+  // Intercept project-card clicks on listing pages: gate first, navigate after.
+  function gateCardClicks(grid) {
+    if (!grid) return;
+    grid.addEventListener("click", function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var link = e.target && e.target.closest ? e.target.closest('a[href*="project.html?id="]') : null;
+      if (!link) return;
+      if (hasLead()) return; // already submitted: go straight through
+      var slug = null;
+      try { slug = new URL(link.href, window.location.href).searchParams.get("id"); } catch (err) {}
+      e.preventDefault();
+      openGate(slug);
+    });
+  }
+
+  // ---- listings: homepage slideshow carousel + grid (#featured-projects)
+  // ---- and browse page (#all-projects) ----
+  var HANDPICKED_LINE = "Handpicked new-release homes across Ontario \u2014 VIP pricing before public launch";
+  var featuredGrid = document.getElementById("featured-projects");
+  var allGrid = document.getElementById("all-projects");
+  var carouselDemo = document.getElementById("carousel-demo");
+  if (featuredGrid || allGrid) {
+    loadProjects().then(function (projects) {
+      if (featuredGrid && carouselDemo) {
+        initHomeCarousel(projects, featuredGrid, carouselDemo);
+      } else if (featuredGrid) {
+        var featured = projects.filter(function (p) { return p.featured !== false; });
+        featuredGrid.innerHTML = featured.map(cardHtml).join("\n");
+        gateCardClicks(featuredGrid);
+      }
+      if (allGrid) {
+        allGrid.innerHTML = projects.map(cardHtml).join("\n");
+        gateCardClicks(allGrid);
+        rebuildCityOptions(projects);
+        var countLabel = document.getElementById("project-count");
+        if (countLabel) countLabel.textContent = HANDPICKED_LINE;
+        initFilter(allGrid);
+      }
+    }).catch(function () {
+      if (carouselDemo) carouselDemo.hidden = true;
+      if (featuredGrid) { featuredGrid.hidden = false; featuredGrid.innerHTML = loadFailHtml(); }
+      if (allGrid) allGrid.innerHTML = loadFailHtml();
+    });
+    return;
+  }
+
+  // Homepage: full-screen slideshow carousel (default) with Grid view to
+  // compare; city/type filters apply to both. "View project" links keep the
+  // lead-gate behaviour via gateCardClicks, same as the grid cards.
+  function initHomeCarousel(projects, grid, carDemo) {
+    grid.innerHTML = projects.map(cardHtml).join("\n");
+    gateCardClicks(grid);
+    gateCardClicks(carDemo);
+    var countLabel = document.getElementById("project-count");
+    if (countLabel) countLabel.textContent = HANDPICKED_LINE;
+    rebuildCityOptions(projects);
+
+    var filtered = projects.slice(), carIndex = 0, carTimer = null;
+    var carPaused = false, carView = true;
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var carStage = document.getElementById("carousel-stage"),
+        carImg = document.getElementById("car-img"),
+        carInfo = document.getElementById("car-info"),
+        carCounter = document.getElementById("car-counter"),
+        carStatus = document.getElementById("car-status"),
+        carProgress = document.getElementById("car-progress"),
+        carPlayPause = document.getElementById("car-playpause");
+
+    function renderSlide() {
+      if (!filtered.length) return;
+      if (carIndex >= filtered.length) carIndex = 0;
+      var p = filtered[carIndex];
+      carImg.src = normPath(p.cover);
+      carImg.alt = p.name + " in " + p.city;
+      carImg.classList.remove("slide-in"); void carImg.offsetWidth; carImg.classList.add("slide-in");
+      document.getElementById("car-badge").textContent = p.type || "";
+      document.getElementById("car-city").textContent = p.city || "";
+      document.getElementById("car-title").textContent = p.name || "";
+      document.getElementById("car-builder").textContent = p.builder || "";
+      document.getElementById("car-price").textContent = priceLabel(p);
+      document.getElementById("car-specs").textContent = specsText(p);
+      document.getElementById("car-desc").textContent = p.description || "";
+      document.getElementById("car-highlights").innerHTML =
+        (p.highlights || []).slice(0, 3).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("");
+      document.getElementById("car-view").href = "project.html?id=" + encodeURIComponent(p.slug);
+      document.getElementById("car-whatsapp").href =
+        "https://wa.me/14164755056?text=" + encodeURIComponent(
+          "Hi, I'm interested in " + p.name + " in " + p.city + ". Please send pricing and floor plans.");
+      carCounter.textContent = (carIndex + 1) + " / " + filtered.length;
+      carStatus.textContent = p.name + " \u2014 " + p.city;
+      carProgress.style.width = ((carIndex + 1) / filtered.length * 100) + "%";
+      carStage.setAttribute("aria-label", "Project " + (carIndex + 1) + " of " + filtered.length +
+        ": " + p.name + ", " + p.city + ". Use left and right arrow keys to change project.");
+      carInfo.classList.remove("slide-in"); void carInfo.offsetWidth; carInfo.classList.add("slide-in");
+      var next = filtered[(carIndex + 1) % filtered.length];
+      if (next && next.cover) { var pre = new Image(); pre.src = normPath(next.cover); }
+    }
+    function stopTimer() { if (carTimer) { clearInterval(carTimer); carTimer = null; } }
+    function startTimer() {
+      stopTimer();
+      if (carPaused || !carView || reducedMotion || filtered.length < 2) return;
+      carTimer = setInterval(function () {
+        if (document.hidden) return;
+        if (gateModal && !gateModal.hidden) return;
+        carIndex = (carIndex + 1) % filtered.length;
+        renderSlide();
+      }, 5500);
+    }
+    function goToSlide(i) {
+      if (!filtered.length) return;
+      carIndex = ((i % filtered.length) + filtered.length) % filtered.length;
+      renderSlide(); startTimer();
+    }
+    document.getElementById("car-prev").addEventListener("click", function () { goToSlide(carIndex - 1); });
+    document.getElementById("car-next").addEventListener("click", function () { goToSlide(carIndex + 1); });
+    carPlayPause.addEventListener("click", function () {
+      carPaused = !carPaused;
+      carPlayPause.textContent = carPaused ? "Play slideshow" : "Pause slideshow";
+      carPlayPause.setAttribute("aria-pressed", carPaused ? "true" : "false");
+      if (carPaused) stopTimer(); else startTimer();
+    });
+    if (reducedMotion) {
+      carPaused = true;
+      carPlayPause.textContent = "Play slideshow";
+      carPlayPause.setAttribute("aria-pressed", "true");
+    }
+    carStage.addEventListener("mouseenter", stopTimer);
+    carStage.addEventListener("mouseleave", startTimer);
+    carStage.addEventListener("focusin", stopTimer);
+    carStage.addEventListener("focusout", startTimer);
+    carStage.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); goToSlide(carIndex - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); goToSlide(carIndex + 1); }
+    });
+    var touchX = null;
+    carStage.addEventListener("touchstart", function (e) {
+      touchX = e.changedTouches[0].clientX; stopTimer();
+    }, { passive: true });
+    carStage.addEventListener("touchend", function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX; touchX = null;
+      if (dx < -45) goToSlide(carIndex + 1);
+      else if (dx > 45) goToSlide(carIndex - 1);
+      else startTimer();
+    }, { passive: true });
+
+    function syncViewVisibility() {
+      carDemo.hidden = !carView || !filtered.length;
+      grid.hidden = carView || !filtered.length;
+      var vc = document.getElementById("view-carousel"), vg = document.getElementById("view-grid");
+      vc.classList.toggle("active", carView); vc.setAttribute("aria-pressed", carView ? "true" : "false");
+      vg.classList.toggle("active", !carView); vg.setAttribute("aria-pressed", !carView ? "true" : "false");
+    }
+    document.getElementById("view-carousel").addEventListener("click", function () {
+      carView = true; syncViewVisibility(); renderSlide(); startTimer();
+    });
+    document.getElementById("view-grid").addEventListener("click", function () {
+      carView = false; syncViewVisibility(); stopTimer();
+    });
+
+    // Filters apply to both the carousel and the grid.
+    var citySel = document.getElementById("city-filter"),
+        typeSel = document.getElementById("type-filter"),
+        countEl = document.getElementById("filter-count"),
+        noResults = document.getElementById("no-results");
+    function applyFilter() {
+      var city = citySel.value, type = typeSel.value, shown = 0;
+      Array.prototype.forEach.call(grid.querySelectorAll(".card"), function (card) {
+        var ok = (!city || card.dataset.city === city) && (!type || card.dataset.type === type);
+        card.style.display = ok ? "" : "none";
+        if (ok) shown++;
+      });
+      filtered = projects.filter(function (p) {
+        return (!city || p.city === city) && (!type || p.type === type);
+      });
+      carIndex = 0;
+      countEl.textContent = shown === projects.length
+        ? "Showing all handpicked releases"
+        : shown + (shown === 1 ? " matching project" : " matching projects");
+      noResults.hidden = shown !== 0;
+      syncViewVisibility(); renderSlide(); startTimer();
+    }
+    citySel.addEventListener("change", applyFilter);
+    typeSel.addEventListener("change", applyFilter);
+    applyFilter();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-type-filter]"), function (btn) {
+      btn.addEventListener("click", function () {
+        typeSel.value = btn.getAttribute("data-type-filter");
+        applyFilter();
+        document.getElementById("projects").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  }
+
+  function rebuildCityOptions(projects) {
+    var citySel = document.getElementById("city-filter");
+    if (!citySel) return;
+    var seen = {};
+    var cities = [];
+    projects.forEach(function (p) {
+      if (p.city && !seen[p.city]) { seen[p.city] = true; cities.push(p.city); }
+    });
+    cities.sort();
+    var current = citySel.value;
+    citySel.innerHTML = '<option value="">All cities</option>' +
+      cities.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("");
+    if (current && seen[current]) citySel.value = current;
+  }
+
+  function initFilter(grid) {
+    var citySel = document.getElementById("city-filter");
+    var typeSel = document.getElementById("type-filter");
+    var countEl = document.getElementById("filter-count");
+    var noResults = document.getElementById("no-results");
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(".card"));
+
+    function applyFilter() {
+      var city = citySel.value, type = typeSel.value, shown = 0;
+      cards.forEach(function (card) {
+        var ok = (!city || card.dataset.city === city) && (!type || card.dataset.type === type);
+        card.style.display = ok ? "" : "none";
+        if (ok) shown++;
+      });
+      countEl.textContent = shown + (shown === 1 ? " project" : " projects") + " shown";
+      noResults.hidden = shown !== 0;
+    }
+    // Honour ?type=townhouse etc. links from the homepage type cards.
+    var t = params.get("type");
+    if (t) {
+      var match = Array.prototype.find.call(typeSel.options, function (o) { return o.value.toLowerCase() === t.toLowerCase(); });
+      if (match) typeSel.value = match.value;
+    }
+    citySel.addEventListener("change", applyFilter);
+    typeSel.addEventListener("change", applyFilter);
+    applyFilter();
+  }
+
+  // ---- project.html detail ----
+  var detail = document.getElementById("project-detail");
+  if (!detail) return;
+  var notFound = document.getElementById("project-not-found");
+  var id = params.get("id");
+  if (!id) { detail.innerHTML = ""; notFound.hidden = false; return; }
+
+  loadProjects().then(function (projects) {
+    var p = null;
+    for (var i = 0; i < projects.length; i++) { if (projects[i].slug === id) { p = projects[i]; break; } }
+    if (!p) { detail.innerHTML = ""; notFound.hidden = false; return; }
+    document.title = p.name + " \u2014 Preconstruction Deals";
+
+    var facts = [];
+    if (p.beds) facts.push(["Bedrooms", esc(p.beds)]);
+    if (p.baths) facts.push(["Bathrooms", esc(p.baths)]);
+    if (p.sqft) {
+      var sq = p.sqft.split("-");
+      facts.push(["Size", sq.length === 2 ? Number(sq[0]).toLocaleString("en-CA") + " \u2013 " + Number(sq[1]).toLocaleString("en-CA") + " sq ft" : esc(p.sqft) + " sq ft"]);
+    }
+    if (p.completion) facts.push(["Completion", esc(p.completion)]);
+    if (p.builder) facts.push(["Builder", esc(p.builder)]);
+    if (p.status) facts.push(["Status", p.status === "selling" ? "Now Selling" : esc(p.status)]);
+    var factsHtml = facts.length
+      ? '<dl class="detail-facts">' + facts.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + f[1] + "</dd></div>"; }).join("") + "</dl>"
+      : "";
+    var price = priceLabel(p);
+    var highlights = (p.highlights || []).length
+      ? "<h2>Highlights</h2><ul>" + p.highlights.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ul>"
+      : "";
+    var amenities = (p.amenities || []).length
+      ? "<h2>Amenities</h2><ul>" + p.amenities.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>"
+      : "";
+    var gallery = (p.gallery || []).filter(function (g) { return !!g; });
+    var galleryHtml = gallery.length
+      ? '<h2>More photos</h2><div class="detail-gallery">' + gallery.map(function (g) {
+          var src = normPath(g);
+          return '<a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="' + esc(p.name) + ' photo" loading="lazy"></a>';
+        }).join("") + "</div>"
+      : "";
+    var floorplans = (p.floorplans || []).filter(function (f) { return f && f.file; });
+    var plansHtml = floorplans.length
+      ? "<h2>Floor Plans</h2><ul>" + floorplans.map(function (f) {
+          var src = normPath(f.file);
+          var isPdf = /\.pdf$/i.test(src);
+          var label = f.name || (isPdf ? "Floor plan" : "Floor plan");
+          return '<li><a href="' + esc(src) + '" target="_blank" rel="noopener">' + esc(label) + (isPdf ? " (PDF)" : "") + "</a></li>";
+        }).join("") + "</ul>"
+      : "";
+    var address = p.address ? '<p class="detail-meta">' + esc(p.address) + "</p>" : "";
+
+    detail.innerHTML =
+      '<article class="detail">' +
+        '<img class="detail-img" src="' + esc(normPath(p.cover)) + '" alt="' + esc(p.name) + " in " + esc(p.city) + '">' +
+        '<div class="detail-body">' +
+          '<p class="card-meta"><span class="badge">' + esc(p.type) + '</span><span class="card-city">' + esc(p.city) + "</span></p>" +
+          "<h1>" + esc(p.name) + "</h1>" +
+          address +
+          (price ? '<p class="detail-price">' + esc(price) + "</p>" : "") +
+          factsHtml +
+          "<p>" + esc(p.description) + "</p>" +
+          highlights + amenities + galleryHtml + plansHtml +
+          '<div class="detail-cta">' +
+            '<a class="btn btn-gold" href="tel:+14164755056">Call 416-475-5056</a>' +
+            '<a class="btn btn-outline" href="mailto:precondeals4u@gmail.com?subject=' + encodeURIComponent("Enquiry: " + p.name) + '">Email about this project</a>' +
+          "</div>" +
+        "</div>" +
+      "</article>";
+    // Gate the detail page itself (direct links / new tabs) unless the
+    // visitor has already submitted a lead form.
+    if (!hasLead()) openGate(id);
+  }).catch(function () {
+    detail.innerHTML = "<p class=\"no-results\">Project details could not be loaded. Please check your connection and try again, or call us at <a href=\"tel:+14164755056\">416-475-5056</a>.</p>";
+  });
+})();
