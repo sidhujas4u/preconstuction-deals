@@ -1,0 +1,19 @@
+{
+  "landingPages": [
+    {
+      "slug": "example-guelph-towns",
+      "headline": "EXAMPLE — Guelph Towns From $399,900*",
+      "subheadline": "Example landing page. Edit or delete in Admin → Landing Pages before sharing.",
+      "heroImage": "images/hero.webp",
+      "price": "From $399,900*",
+      "city": "Guelph",
+      "bullets": [
+        "2 bed, 2 bath stacked towns",
+        "Move-in ready final units",
+        "DM for full pricing and floor plans"
+      ],
+      "ctaText": "Get Pricing & Floor Plans",
+      "active": false
+    }
+  ]
+}
