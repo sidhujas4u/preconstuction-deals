@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Leads — Preconstruction Deals Admin</title>
+<style>
+  body{margin:0;background:#0a0a0a;color:#fff;font-family:Arial,sans-serif;padding:1.5rem}
+  h1{color:#c9a227} button{background:#c9a227;color:#000;border:0;border-radius:6px;
+    padding:.6rem 1.2rem;font-weight:700;cursor:pointer;margin-right:.5rem}
+  input{padding:.6rem;border-radius:6px;border:1px solid #555;background:#111;color:#fff;margin:.5rem .5rem .5rem 0}
+  table{border-collapse:collapse;width:100%;margin-top:1rem;font-size:.92rem}
+  th,td{border-bottom:1px solid #333;padding:.5rem;text-align:left;vertical-align:top}
+  th{color:#c9a227} .err{color:#ff8a8a} a{color:#c9a227}
+</style>
+</head>
+<body>
+<h1>Leads — Preconstruction Deals</h1>
+<p>Lead storage CRM. Enter the admin token (stored only for this browser session).</p>
+<input id="token" type="password" placeholder="Admin token" size="36">
+<button id="load">Load leads</button>
+<button id="csv" disabled>Export CSV</button>
+<input id="search" type="search" placeholder="Search name, email, phone, interest…">
+<p id="status"></p>
+<table>
+  <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Interest</th><th>Page</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+  var leads = [];
+  var tokenInput = document.getElementById("token");
+  tokenInput.value = sessionStorage.getItem("pd_admin_token") || "";
+  function render() {
+    var q = document.getElementById("search").value.toLowerCase();
+    var rows = leads.filter(function (l) {
+      return !q || JSON.stringify(l).toLowerCase().indexOf(q) !== -1;
+    }).map(function (l) {
+      function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+      return "<tr><td>" + esc((l.received_at||"").replace("T"," ").slice(0,16)) + "</td><td>" +
+        esc(l.firstname) + "</td><td>" + esc(l.email) + "</td><td>" + esc(l.mobilephone) +
+        "</td><td>" + esc(l.interest) + "</td><td>" + esc(l.page) + "</td></tr>";
+    }).join("");
+    document.getElementById("rows").innerHTML = rows || '<tr><td colspan="6">No leads.</td></tr>';
+  }
+  document.getElementById("search").addEventListener("input", render);
+  document.getElementById("load").addEventListener("click", function () {
+    var token = tokenInput.value.trim();
+    sessionStorage.setItem("pd_admin_token", token);
+    var status = document.getElementById("status");
+    status.textContent = "Loading…"; status.className = "";
+    fetch("/api/leads", { headers: { "Authorization": "Bearer " + token } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        leads = data.leads || [];
+        status.textContent = leads.length + " lead(s).";
+        document.getElementById("csv").disabled = !leads.length;
+        render();
+      })
+      .catch(function (e) {
+        status.textContent = "Could not load leads (" + e.message + "). Check the token and that the leads Worker is deployed.";
+        status.className = "err";
+      });
+  });
+  document.getElementById("csv").addEventListener("click", function () {
+    var head = ["received_at","firstname","email","mobilephone","interest","page","site"];
+    var csv = [head.join(",")].concat(leads.map(function (l) {
+      return head.map(function (h) { return '"' + String(l[h]||"").replace(/"/g,'""') + '"'; }).join(",");
+    })).join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "preconstruction-deals-leads.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+</script>
+</body>
+</html>
