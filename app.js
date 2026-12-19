@@ -131,6 +131,7 @@
       '<option>Whitby</option>' +
       '<option>Other / GTA</option>' +
       '</select></label>' +
+      '<label class="city-other" hidden>Type your city *<input name="city_other" type="text" autocomplete="address-level2" placeholder="e.g. Brampton"></label>' +
       '<button type="submit">Submit</button>' +
       '<p class="pd-form-msg" role="status"></p></form>';
   }
@@ -152,6 +153,13 @@
     box.innerHTML = leadFormHtml();
     var form = box.querySelector("form");
     var msg = box.querySelector(".pd-form-msg");
+    var citySelect = form.querySelector('select[name="city"]');
+    var cityOther = form.querySelector(".city-other");
+    if (citySelect && cityOther) citySelect.addEventListener("change", function () {
+      var other = citySelect.value === "Other / GTA";
+      cityOther.hidden = !other;
+      if (other) cityOther.querySelector("input").focus();
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var fd = new FormData(form);
@@ -166,6 +174,7 @@
         msg.textContent = "Please fill in all fields."; msg.className = "pd-form-msg err"; return;
       }
       var city = String(fd.get("city") || "").trim();
+      if (city === "Other / GTA") city = String(fd.get("city_other") || "").trim();
       if (!city) { msg.textContent = "Please fill in all fields."; msg.className = msg.className.replace(" ok","") + " err"; return; }
       var btn = form.querySelector("button");
       btn.disabled = true; btn.textContent = "Submitting...";
