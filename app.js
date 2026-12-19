@@ -101,6 +101,36 @@
       '<option>Current Availabilty</option>' +
       '<option>VIP release Appointment</option>' +
       '</select></label>' +
+      '<label>City you are interested in *<select name="city" required>' +
+      '<option value="">Please Select</option>' +
+      '<option>Ajax</option>' +
+      '<option>Ancaster</option>' +
+      '<option>Brampton</option>' +
+      '<option>Breslau</option>' +
+      '<option>Caledon</option>' +
+      '<option>Cambridge</option>' +
+      '<option>Courtice</option>' +
+      '<option>East Gwillimbury</option>' +
+      '<option>Etobicoke</option>' +
+      '<option>Guelph</option>' +
+      '<option>Hamilton</option>' +
+      '<option>Kitchener</option>' +
+      '<option>Markham</option>' +
+      '<option>Milton</option>' +
+      '<option>Mississauga</option>' +
+      '<option>Newcastle</option>' +
+      '<option>Niagara Falls</option>' +
+      '<option>Oakville</option>' +
+      '<option>Oshawa</option>' +
+      '<option>Richmond Hill</option>' +
+      '<option>Thorold</option>' +
+      '<option>Toronto</option>' +
+      '<option>Vaughan</option>' +
+      '<option>Waterloo</option>' +
+      '<option>Welland</option>' +
+      '<option>Whitby</option>' +
+      '<option>Other / GTA</option>' +
+      '</select></label>' +
       '<button type="submit">Submit</button>' +
       '<p class="pd-form-msg" role="status"></p></form>';
   }
@@ -135,6 +165,8 @@
       if (fields.some(function (f) { return !f.value; })) {
         msg.textContent = "Please fill in all fields."; msg.className = "pd-form-msg err"; return;
       }
+      var city = String(fd.get("city") || "").trim();
+      if (!city) { msg.textContent = "Please fill in all fields."; msg.className = msg.className.replace(" ok","") + " err"; return; }
       var btn = form.querySelector("button");
       btn.disabled = true; btn.textContent = "Submitting...";
       // Lead storage CRM copy (fire-and-forget; HubSpot below stays primary).
@@ -145,9 +177,9 @@
             { page: window.location.href, site: "preconstruction-deals" })) }).catch(function(){});
       } catch (err) {}
       projectLabel().then(function (label) {
-      if (label) {
-        fields.forEach(function (f) { if (f.name === "interest") f.value = f.value + " | Project: " + label; });
-      }
+      fields.forEach(function (f) {
+        if (f.name === "interest") f.value = f.value + (label ? " | Project: " + label : " | City: " + city);
+      });
       var hutk = (document.cookie.match(/hubspotutk=([^;]+)/) || [])[1];
       var payload = { fields: fields, context: { pageUri: window.location.href, pageName: label ? (label + " \u2014 " + document.title) : document.title } };
       if (hutk) payload.context.hutk = hutk;
