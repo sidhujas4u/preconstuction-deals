@@ -101,37 +101,7 @@
       '<option>Current Availabilty</option>' +
       '<option>VIP release Appointment</option>' +
       '</select></label>' +
-      '<label>City you are interested in *<select name="city" required>' +
-      '<option value="">Please Select</option>' +
-      '<option>Ajax</option>' +
-      '<option>Ancaster</option>' +
-      '<option>Brampton</option>' +
-      '<option>Breslau</option>' +
-      '<option>Caledon</option>' +
-      '<option>Cambridge</option>' +
-      '<option>Courtice</option>' +
-      '<option>East Gwillimbury</option>' +
-      '<option>Etobicoke</option>' +
-      '<option>Guelph</option>' +
-      '<option>Hamilton</option>' +
-      '<option>Kitchener</option>' +
-      '<option>Markham</option>' +
-      '<option>Milton</option>' +
-      '<option>Mississauga</option>' +
-      '<option>Newcastle</option>' +
-      '<option>Niagara Falls</option>' +
-      '<option>Oakville</option>' +
-      '<option>Oshawa</option>' +
-      '<option>Richmond Hill</option>' +
-      '<option>Thorold</option>' +
-      '<option>Toronto</option>' +
-      '<option>Vaughan</option>' +
-      '<option>Waterloo</option>' +
-      '<option>Welland</option>' +
-      '<option>Whitby</option>' +
-      '<option>Other / GTA</option>' +
-      '</select></label>' +
-      '<label class="city-other" hidden>Type your city *<input name="city_other" type="text" autocomplete="address-level2" placeholder="e.g. Brampton"></label>' +
+      '<label>Type your city or multiple cities *<input name="city" type="text" required autocomplete="address-level2" placeholder="e.g. Brampton, Milton"></label>' +
       '<button type="submit">Submit</button>' +
       '<p class="pd-form-msg" role="status"></p></form>';
   }
@@ -174,7 +144,6 @@
         msg.textContent = "Please fill in all fields."; msg.className = "pd-form-msg err"; return;
       }
       var city = String(fd.get("city") || "").trim();
-      if (city === "Other / GTA") city = String(fd.get("city_other") || "").trim();
       if (!city) { msg.textContent = "Please fill in all fields."; msg.className = msg.className.replace(" ok","") + " err"; return; }
       var btn = form.querySelector("button");
       btn.disabled = true; btn.textContent = "Submitting...";
