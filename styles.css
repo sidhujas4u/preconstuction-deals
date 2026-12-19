@@ -318,3 +318,11 @@ button.type-card { border: 0; padding: 0; font: inherit; cursor: pointer; width:
 .footer-inner { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .footer-inner { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); } }
 @media (min-width: 960px) { .footer-inner { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* SEO city deal pages + footer city links */
+.seo-city h1 { text-align: center; }
+.seo-intro { max-width: 820px; margin: 1rem auto; text-align: center; color: var(--muted); }
+.seo-faq .wrap { max-width: 820px; }
+.seo-faq h3 { margin-top: 1.4rem; font-size: 1.15rem; }
+.seo-other { margin-top: 2rem; font-size: .92rem; line-height: 1.9; }
+.footer-cities { font-size: .9rem; line-height: 1.55; }
