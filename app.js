@@ -213,12 +213,12 @@
     pendingSlug = null;
   }
 
+  // Lead gate is NOT dismissible (Jas, 2026-12-19): no X button, backdrop
+  // click does nothing, Escape does nothing. The only way past the gate is
+  // a successful form submit (closeGate is called from onSuccess only).
   if (gateModal) {
-    gateModal.addEventListener("click", function (e) {
-      if (e.target && e.target.closest && e.target.closest("[data-gate-close]")) closeGate();
-    });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !gateModal.hidden) closeGate();
+      if (e.key === "Escape" && !gateModal.hidden) e.preventDefault();
     });
   }
 
