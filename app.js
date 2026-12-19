@@ -104,6 +104,18 @@
       '<button type="submit">Submit</button>' +
       '<p class="pd-form-msg" role="status"></p></form>';
   }
+
+  // Tag every lead with the project + city they clicked (appended to Interest).
+  var projectsCache = null;
+  function projectLabel() {
+    var slug = pendingSlug || params.get("id");
+    if (!slug) return Promise.resolve("");
+    if (!projectsCache) projectsCache = loadProjects().catch(function () { return []; });
+    return projectsCache.then(function (projects) {
+      var p = projects.filter(function (x) { return x.slug === slug; })[0];
+      return p ? (p.name + " (" + p.city + ")") : slug;
+    }).catch(function () { return slug; });
+  }
   function wireLeadForm(box, onSuccess) {
     if (!box || box.dataset.wired) return;
     box.dataset.wired = "1";
@@ -132,10 +144,14 @@
           body: JSON.stringify(Object.assign({}, values,
             { page: window.location.href, site: "preconstruction-deals" })) }).catch(function(){});
       } catch (err) {}
+      projectLabel().then(function (label) {
+      if (label) {
+        fields.forEach(function (f) { if (f.name === "interest") f.value = f.value + " | Project: " + label; });
+      }
       var hutk = (document.cookie.match(/hubspotutk=([^;]+)/) || [])[1];
-      var payload = { fields: fields, context: { pageUri: window.location.href, pageName: document.title } };
+      var payload = { fields: fields, context: { pageUri: window.location.href, pageName: label ? (label + " \u2014 " + document.title) : document.title } };
       if (hutk) payload.context.hutk = hutk;
-      fetch("https://api.hsforms.com/submissions/v3/integration/submit/" + HS_PORTAL + "/" + HS_FORM, {
+      return fetch("https://api.hsforms.com/submissions/v3/integration/submit/" + HS_PORTAL + "/" + HS_FORM, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       }).then(function (r) {
         if (!r.ok) throw new Error("submit failed");
@@ -146,6 +162,7 @@
         btn.disabled = false; btn.textContent = "Submit";
         msg.textContent = "Something went wrong. Please call us at 416-475-5056.";
         msg.className = "pd-form-msg err";
+      });
       });
     });
   }
