@@ -164,6 +164,8 @@ section { padding: 2.75rem 0; }
 .gate-fallback { font-size: .88rem; margin: 1rem 0 0; }
 .gate-fallback a { color: var(--green); font-weight: 600; }
 body.gate-open { overflow: hidden; }
+/* Project info stays unreadable until the lead form is submitted */
+body.gate-open main, body.gate-open header, body.gate-open footer { filter: blur(10px); pointer-events: none; user-select: none; }
 
 /* WhatsApp — floating button sits bottom-left so it never overlaps the Tawk.to chat widget (bottom-right) */
 .wa-float { position: fixed; left: 16px; bottom: 16px; z-index: 90; width: 56px; height: 56px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; box-shadow: 0 .35rem 1rem rgba(0,0,0,.3); }
@@ -244,7 +246,7 @@ button.type-card { border: 0; padding: 0; font: inherit; cursor: pointer; width:
 .carousel-media img { width: 100%; height: 54svh; min-height: 330px; object-fit: cover; transition: opacity .45s ease; }
 @keyframes imgIn { from { opacity: .35; transform: scale(1.03); } to { opacity: 1; transform: none; } }
 .carousel-media img.slide-in { animation: imgIn .55s ease; }
-.carousel-counter { position: absolute; top: .85rem; left: .85rem; background: rgba(0,0,0,.72); color: #fff; font-size: .85rem; font-weight: 700; padding: .35rem .75rem; border-radius: 999px; letter-spacing: .03em; }
+.carousel-counter { position: absolute; top: .85rem; left: .85rem; background: rgba(0,0,0,.93); color: #fff; font-size: .85rem; font-weight: 700; padding: .35rem .75rem; border-radius: 999px; letter-spacing: .03em; }
 .carousel-info { color: #fff; padding: 1.6rem 1.25rem 2rem; display: flex; flex-direction: column; align-items: flex-start; }
 .carousel-info .badge { background: var(--gold); color: #000; }
 .carousel-info .card-city { color: #cfcaba; }
@@ -256,7 +258,7 @@ button.type-card { border: 0; padding: 0; font: inherit; cursor: pointer; width:
 .carousel-highlights { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .carousel-highlights li { border: 1px solid rgba(201,162,39,.65); color: #f0ead8; font-size: .82rem; font-weight: 600; padding: .32rem .7rem; border-radius: 999px; }
 .carousel-actions { margin-top: auto; padding-top: 1.35rem; }
-.carousel-nav { position: absolute; top: 27svh; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold); background: rgba(0,0,0,.72); color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.carousel-nav { position: absolute; top: 27svh; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--gold); background: rgba(0,0,0,.93); color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; }
 .carousel-nav:hover { background: var(--gold); color: #000; }
 .carousel-prev { left: 1rem; }
 .carousel-next { right: 1rem; }
