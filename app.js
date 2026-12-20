@@ -81,6 +81,7 @@
   var gateFormBox = document.getElementById("gate-form");
   var gateFormCreated = false;
   var pendingSlug = null;
+  var gateCity = document.body ? document.body.getAttribute("data-gate-city") : null;
 
 
   // ---- custom lead form: no HubSpot branding (same pattern as BPH site) ----
@@ -122,6 +123,7 @@
     box.dataset.wired = "1";
     box.innerHTML = leadFormHtml();
     var form = box.querySelector("form");
+    if (gateCity) { var ci = box.querySelector('input[name="city"]'); if (ci && !ci.value) ci.value = gateCity; }
     var msg = box.querySelector(".pd-form-msg");
     var citySelect = form.querySelector('select[name="city"]');
     var cityOther = form.querySelector(".city-other");
@@ -210,6 +212,7 @@
     if (!gateModal) return;
     gateModal.hidden = true;
     document.body.classList.remove("gate-open");
+    document.documentElement.classList.remove("gate-locked");
     pendingSlug = null;
   }
 
@@ -221,6 +224,12 @@
       if (e.key === "Escape" && !gateModal.hidden) e.preventDefault();
     });
   }
+
+  // City SEO pages (Jas, 2026-12-20): same non-dismissible gate on load for
+  // visitors who have not submitted yet; unlocks in place on submit.
+  // Title/meta/schema keep prices for SEO; card text stays in HTML (visual
+  // blur only) so Google can still read it.
+  if (gateCity && gateModal && !hasLead()) openGate(null);
 
   // Intercept project-card clicks on listing pages: gate first, navigate after.
   function gateCardClicks(grid) {
