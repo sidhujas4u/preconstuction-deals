@@ -111,6 +111,98 @@
   // BPH HubSpot form. Create a form in HubSpot, then swap both constants.
   var HS_PORTAL = "7505274"; // TODO: PD portal id
   var HS_FORM = "dd298f47-3bd3-4a71-bfcf-954ad35df192"; // TODO: PD form id
+
+  // ---- anti-spam (Jas, 2026-12-22): validation + honeypot + timing trap ----
+  // Cloudflare Turnstile: paste the SITE key from Jas's Cloudflare dashboard
+  // between the quotes below to enable it (one widget per domain). While the
+  // key is empty, forms rely on validation + honeypot + timing trap only.
+  // TURNSTILE_VERIFY_URL: optional Worker endpoint that checks the token with
+  // the SECRET key server-side (see worker/turnstile-worker.js). Set it when
+  // that Worker is deployed; never put the secret key in this file.
+  var TURNSTILE_SITE_KEY = "";
+  var TURNSTILE_VERIFY_URL = "";
+
+  // ANTISPAM-VALIDATION-START (pure functions, unit-tested)
+  var DISPOSABLE_EMAIL_DOMAINS = ["mailinator.com","tempmail.com","temp-mail.org","guerrillamail.com","guerrillamail.net","10minutemail.com","yopmail.com","throwaway.email","fakeinbox.com","sharklasers.com","getnada.com","maildrop.cc","dispostable.com","trashmail.com","mintemail.com","spamgourmet.com","mytemp.email","tempr.email","discard.email","mailnesia.com","inboxbear.com","tempinbox.com","emailondeck.com","moakt.com","burnermail.io","anonaddy.me","33mail.com","mohmal.com","luxusmail.org","crazymailing.com","fakemail.net","tempail.com","generator.email","byom.de","mail-temp.com","tmpmail.org","tmpmail.net","1secmail.com","1secmail.net","esiix.com","wwjmp.com","xojxe.com","yopmail.net","yopmail.fr","cool.fr.nf","jetable.fr.nf","nospam.ze.tc","nomail.xl.cx","mega.zik.dj","speed.1s.fr","courriel.fr.nf","moncourrier.fr.nf","monemail.fr.nf","monmail.fr.nf"];
+  function validName(name) {
+    name = String(name || "").trim();
+    if (name.length < 2 || name.length > 60) return false;
+    if (!/^[A-Za-zÀ-ÖØ-öø-ÿ'’ .-]+$/.test(name)) return false;
+    var letters = name.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "");
+    if (letters.length < 2) return false;
+    var low = letters.toLowerCase();
+    if (/(asdf|qwerty|zxcv|qazwsx|test|fake|spam|xxxx|abcd|name|unknown|none|nobody|someone|user|admin|example)/.test(low)) return false;
+    if (/(.)\1\1/.test(low)) return false; // aaa, bbb...
+    if (low.length > 3 && !/[aeiouyà-ÿ]/.test(low)) return false; // consonant mash
+    return true;
+  }
+  function validPhone(phone) {
+    var d = String(phone || "").replace(/\D/g, "");
+    if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1);
+    if (d.length !== 10) return false;
+    if (!/^[2-9]/.test(d)) return false;          // NANP area code
+    if (!/^[2-9]/.test(d.slice(3))) return false; // NANP exchange
+    if (d.slice(3, 6) === "555" && d.slice(6, 8) === "01") return false; // 555-01xx fiction range
+    if (/^(\d)\1{9}$/.test(d)) return false;       // 1111111111 etc.
+    if ("0123456789".indexOf(d) !== -1 || "9876543210".indexOf(d) !== -1) return false;
+    if (/^(\d{2})\1{4}$/.test(d) || /^(\d{5})\1$/.test(d)) return false; // repeated pattern
+    if (d === "4165551234" || d === "9055551234" || d === "6475551234") return false;
+    return true;
+  }
+  function validEmail(email) {
+    email = String(email || "").trim().toLowerCase();
+    if (email.length < 6 || email.length > 254) return false;
+    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) return false;
+    var parts = email.split("@"), local = parts[0], domain = parts[1];
+    if (/^(test|fake|spam|asdf|qwerty|example|nobody|no-?reply|donotreply|xxx+|abc|123)/.test(local)) return false;
+    if (domain.indexOf("..") !== -1 || domain.charAt(0) === "." || domain.charAt(0) === "-") return false;
+    for (var i = 0; i < DISPOSABLE_EMAIL_DOMAINS.length; i++) {
+      var bad = DISPOSABLE_EMAIL_DOMAINS[i];
+      if (domain === bad || domain.slice(-(bad.length + 1)) === "." + bad) return false;
+    }
+    return true;
+  }
+  function validateLead(name, email, phone, city) {
+    if (!validName(name)) return "Please enter your real first name.";
+    if (!validEmail(email)) return "Please enter a valid email address (no temporary emails).";
+    if (!validPhone(phone)) return "Please enter a valid 10-digit mobile number.";
+    if (String(city || "").trim().replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "").length < 2)
+      return "Please type your city (or multiple cities).";
+    return "";
+  }
+  // ANTISPAM-VALIDATION-END
+
+  var turnstileScriptLoading = false;
+  function renderTurnstile(box) {
+    if (!TURNSTILE_SITE_KEY) return;
+    var slot = box.querySelector(".turnstile-slot");
+    if (!slot || slot.dataset.rendered) return;
+    function draw() {
+      if (!window.turnstile || slot.dataset.rendered) return;
+      slot.dataset.rendered = "1";
+      window.turnstile.render(slot, {
+        sitekey: TURNSTILE_SITE_KEY,
+        appearance: "interaction-only",
+        theme: "dark"
+      });
+    }
+    if (window.turnstile) { draw(); return; }
+    if (!turnstileScriptLoading) {
+      turnstileScriptLoading = true;
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.async = true; s.defer = true;
+      s.onload = function () {
+        document.querySelectorAll(".turnstile-slot").forEach(function (el) {
+          if (!el.dataset.rendered && window.turnstile) {
+            el.dataset.rendered = "1";
+            window.turnstile.render(el, { sitekey: TURNSTILE_SITE_KEY, appearance: "interaction-only", theme: "dark" });
+          }
+        });
+      };
+      document.head.appendChild(s);
+    }
+  }
   function leadFormHtml() {
     return '<form class="pd-form" novalidate>' +
       '<label>First name *<input name="firstname" type="text" required autocomplete="given-name"></label>' +
@@ -124,6 +216,9 @@
       '<option>VIP release Appointment</option>' +
       '</select></label>' +
       '<label>Type your city or multiple cities *<input name="city" type="text" required autocomplete="address-level2" placeholder="e.g. Brampton, Milton"></label>' +
+      '<label aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden">' +
+      'Leave this field empty<input name="company_website" type="text" tabindex="-1" autocomplete="off"></label>' +
+      '<div class="turnstile-slot"></div>' +
       '<button type="submit">Submit</button>' +
       '<p class="pd-form-msg" role="status"></p></form>';
   }
@@ -144,6 +239,8 @@
     box.dataset.wired = "1";
     box.innerHTML = leadFormHtml();
     var form = box.querySelector("form");
+    var formRenderedAt = Date.now();
+    renderTurnstile(box);
     if (gateCity) { var ci = box.querySelector('input[name="city"]'); if (ci && !ci.value) ci.value = gateCity; }
     var msg = box.querySelector(".pd-form-msg");
     var citySelect = form.querySelector('select[name="city"]');
@@ -168,6 +265,18 @@
       }
       var city = String(fd.get("city") || "").trim();
       if (!city) { msg.textContent = "Please fill in all fields."; msg.className = msg.className.replace(" ok","") + " err"; return; }
+      // Anti-spam: honeypot + timing trap (silent generic error, no submit).
+      if (String(fd.get("company_website") || "").trim() || Date.now() - formRenderedAt < 3000) {
+        msg.textContent = "Please check your details and try again.";
+        msg.className = "pd-form-msg err"; return;
+      }
+      var leadError = validateLead(fd.get("firstname"), fd.get("email"), fd.get("mobilephone"), city);
+      if (leadError) { msg.textContent = leadError; msg.className = "pd-form-msg err"; return; }
+      var turnstileToken = String(fd.get("cf-turnstile-response") || "");
+      if (TURNSTILE_SITE_KEY && !turnstileToken) {
+        msg.textContent = "Please complete the security check and try again.";
+        msg.className = "pd-form-msg err"; return;
+      }
       var btn = form.querySelector("button");
       btn.disabled = true; btn.textContent = "Submitting...";
       // Lead storage CRM copy (fire-and-forget; HubSpot below stays primary).
@@ -177,7 +286,12 @@
           body: JSON.stringify(Object.assign({}, values,
             { page: window.location.href, site: "preconstruction-deals" })) }).catch(function(){});
       } catch (err) {}
-      projectLabel().then(function (label) {
+      var verifyStep = (TURNSTILE_SITE_KEY && TURNSTILE_VERIFY_URL)
+        ? fetch(TURNSTILE_VERIFY_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: turnstileToken }) })
+            .then(function (r) { if (!r.ok) throw new Error("turnstile"); })
+        : Promise.resolve();
+      verifyStep.then(function () { return projectLabel(); }).then(function (label) {
       fields.forEach(function (f) {
         if (f.name === "interest") f.value = f.value + (label ? " | Project: " + label : " | City: " + city);
       });
