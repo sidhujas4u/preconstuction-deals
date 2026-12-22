@@ -43,9 +43,30 @@
     return parts.join(" · ");
   }
 
+  // Minimal-info thumbnails (Jas, 2026-12-22): before lead-gate submit a
+  // card/slide shows only cover, type, city and starting price. Project and
+  // builder names, specs and details reveal only after submit. Sales-office
+  // location is never shown anywhere.
+  function unlocked() {
+    try { return !!window.localStorage.getItem(typeof GATE_KEY !== "undefined" ? GATE_KEY : ""); }
+    catch (e) { return false; }
+  }
   function cardHtml(p) {
-    var specs = specsText(p);
     var price = priceLabel(p);
+    if (!unlocked()) {
+      return (
+        '<article class="card" data-city="' + esc(p.city) + '" data-type="' + esc(p.type) + '">' +
+          '<a class="card-img" href="project.html?id=' + esc(p.slug) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(normPath(p.cover)) + '" alt="' + esc(p.type) + " project in " + esc(p.city) + '" loading="lazy"></a>' +
+          '<div class="card-body">' +
+            '<p class="card-meta"><span class="badge">' + esc(p.type) + '</span><span class="card-city">' + esc(p.city) + "</span></p>" +
+            '<h3><a href="project.html?id=' + esc(p.slug) + '">' + esc(p.type) + " in " + esc(p.city) + "</a></h3>" +
+            (price ? '<p class="card-price">' + esc(price) + "</p>" : "") +
+            '<p><a class="card-link" href="project.html?id=' + esc(p.slug) + '">Unlock full details \u2192</a></p>' +
+          "</div>" +
+        "</article>"
+      );
+    }
+    var specs = specsText(p);
     return (
       '<article class="card" data-city="' + esc(p.city) + '" data-type="' + esc(p.type) + '">' +
         '<a class="card-img" href="project.html?id=' + esc(p.slug) + '" tabindex="-1" aria-hidden="true"><img src="' + esc(normPath(p.cover)) + '" alt="' + esc(p.name) + " in " + esc(p.city) + '" loading="lazy"></a>' +
@@ -55,7 +76,7 @@
           '<p class="card-builder">' + esc(p.builder) + "</p>" +
           (price ? '<p class="card-price">' + esc(price) + "</p>" : "") +
           (specs ? '<p class="card-specs">' + esc(specs) + "</p>" : "") +
-          '<p><a class="card-link" href="project.html?id=' + esc(p.slug) + '">View project →</a></p>' +
+          '<p><a class="card-link" href="project.html?id=' + esc(p.slug) + '">View project \u2192</a></p>' +
         "</div>" +
       "</article>"
     );
@@ -203,6 +224,10 @@
         closeGate();
         if (slugToOpen && !document.getElementById("project-detail")) {
           window.location.href = "project.html?id=" + encodeURIComponent(slugToOpen);
+        } else if (document.getElementById("project-detail") && window.__rerenderDetail) {
+          window.__rerenderDetail();
+        } else if (!slugToOpen && (document.getElementById("featured-projects") || document.getElementById("all-projects"))) {
+          window.location.reload();
         }
       });
     }
@@ -304,26 +329,29 @@
       if (carIndex >= filtered.length) carIndex = 0;
       var p = filtered[carIndex];
       carImg.src = normPath(p.cover);
-      carImg.alt = p.name + " in " + p.city;
+      var open = unlocked();
+      carImg.alt = open ? (p.name + " in " + p.city) : (p.type + " project in " + p.city);
       carImg.classList.remove("slide-in"); void carImg.offsetWidth; carImg.classList.add("slide-in");
       document.getElementById("car-badge").textContent = p.type || "";
       document.getElementById("car-city").textContent = p.city || "";
-      document.getElementById("car-title").textContent = p.name || "";
-      document.getElementById("car-builder").textContent = p.builder || "";
+      document.getElementById("car-title").textContent = open ? (p.name || "") : ((p.type || "Project") + " in " + (p.city || ""));
+      document.getElementById("car-builder").textContent = open ? (p.builder || "") : "";
       document.getElementById("car-price").textContent = priceLabel(p);
-      document.getElementById("car-specs").textContent = specsText(p);
-      document.getElementById("car-desc").textContent = p.description || "";
+      document.getElementById("car-specs").textContent = open ? specsText(p) : "";
+      document.getElementById("car-desc").textContent = open ? (p.description || "") : "Register to unlock the project name, builder, floor plans and full pricing.";
       document.getElementById("car-highlights").innerHTML =
-        (p.highlights || []).slice(0, 3).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("");
-      document.getElementById("car-view").href = "project.html?id=" + encodeURIComponent(p.slug);
+        (open ? (p.highlights || []).slice(0, 3) : []).map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("");
+      var carViewBtn = document.getElementById("car-view");
+      carViewBtn.href = "project.html?id=" + encodeURIComponent(p.slug);
+      carViewBtn.textContent = open ? "View project" : "Unlock full details";
       document.getElementById("car-whatsapp").href =
         "https://wa.me/14164755056?text=" + encodeURIComponent(
-          "Hi, I'm interested in " + p.name + " in " + p.city + ". Please send pricing and floor plans.");
+          open ? ("Hi, I'm interested in " + p.name + " in " + p.city + ". Please send pricing and floor plans.") : ("Hi, I'm interested in the " + p.type + " project in " + p.city + ". Please send pricing and floor plans."));
       carCounter.textContent = (carIndex + 1) + " / " + filtered.length;
-      carStatus.textContent = p.name + " \u2014 " + p.city;
+      carStatus.textContent = open ? (p.name + " \u2014 " + p.city) : (p.type + " \u2014 " + p.city);
       carProgress.style.width = ((carIndex + 1) / filtered.length * 100) + "%";
       carStage.setAttribute("aria-label", "Project " + (carIndex + 1) + " of " + filtered.length +
-        ": " + p.name + ", " + p.city + ". Use left and right arrow keys to change project.");
+        ": " + (open ? p.name : p.type) + ", " + p.city + ". Use left and right arrow keys to change project.");
       carInfo.classList.remove("slide-in"); void carInfo.offsetWidth; carInfo.classList.add("slide-in");
       var next = filtered[(carIndex + 1) % filtered.length];
       if (next && next.cover) { var pre = new Image(); pre.src = normPath(next.cover); }
@@ -479,7 +507,7 @@
     var p = null;
     for (var i = 0; i < projects.length; i++) { if (projects[i].slug === id) { p = projects[i]; break; } }
     if (!p) { detail.innerHTML = ""; notFound.hidden = false; return; }
-    document.title = p.name + " \u2014 Preconstruction Deals";
+    if (unlocked()) document.title = p.name + " \u2014 Preconstruction Deals";
 
     var facts = [];
     if (p.beds) facts.push(["Bedrooms", esc(p.beds)]);
@@ -519,6 +547,21 @@
       : "";
     var address = p.address ? '<p class="detail-meta">' + esc(p.address) + "</p>" : "";
 
+    function renderDetail() {
+    if (!unlocked()) {
+      document.title = p.type + " in " + p.city;
+      detail.innerHTML =
+        '<article class="detail">' +
+          '<img class="detail-img" src="' + esc(normPath(p.cover)) + '" alt="' + esc(p.type) + " project in " + esc(p.city) + '">' +
+          '<div class="detail-body">' +
+            '<p class="card-meta"><span class="badge">' + esc(p.type) + '</span><span class="card-city">' + esc(p.city) + "</span></p>" +
+            "<h1>" + esc(p.type) + " in " + esc(p.city) + "</h1>" +
+            (price ? '<p class="detail-price">' + esc(price) + "</p>" : "") +
+            "<p>Register to unlock the project name, builder, floor plans, deposit structure and full pricing.</p>" +
+          "</div>" +
+        "</article>";
+      return;
+    }
     detail.innerHTML =
       '<article class="detail">' +
         '<img class="detail-img" src="' + esc(normPath(p.cover)) + '" alt="' + esc(p.name) + " in " + esc(p.city) + '">' +
@@ -536,6 +579,9 @@
           "</div>" +
         "</div>" +
       "</article>";
+    }
+    window.__rerenderDetail = renderDetail;
+    renderDetail();
     // Gate the detail page itself (direct links / new tabs) unless the
     // visitor has already submitted a lead form.
     if (!hasLead()) openGate(id);
