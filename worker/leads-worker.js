@@ -2,10 +2,32 @@
 // POST /api/leads  : store a lead JSON in KV (binding LEADS_KV), key = ISO timestamp + random
 // GET  /api/leads  : list leads; requires header  Authorization: Bearer <ADMIN_TOKEN>
 // Bindings/secrets needed: KV namespace bound as LEADS_KV, secret ADMIN_TOKEN.
+// POST /api/turnstile-verify { token } : Cloudflare Turnstile server-side check,
+//   secret TURNSTILE_SECRET (wrangler secret put TURNSTILE_SECRET). After deploy,
+//   set TURNSTILE_VERIFY_URL = "/api/turnstile-verify" + TURNSTILE_SITE_KEY in app.js.
 // Deploy as a Worker route on the site domain: preconstructiondeals.ca/api/*
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const jsonEarly = (obj, status = 200) =>
+      new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json" } });
+    if (url.pathname === "/api/turnstile-verify") {
+      if (request.method !== "POST") return jsonEarly({ error: "method not allowed" }, 405);
+      if (!env.TURNSTILE_SECRET) return jsonEarly({ error: "not configured" }, 500);
+      let body;
+      try { body = await request.json(); } catch { return jsonEarly({ error: "bad json" }, 400); }
+      if (!body || !body.token) return jsonEarly({ error: "token required" }, 400);
+      const form = new FormData();
+      form.append("secret", env.TURNSTILE_SECRET);
+      form.append("response", String(body.token));
+      const ip = request.headers.get("CF-Connecting-IP");
+      if (ip) form.append("remoteip", ip);
+      const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST", body: form,
+      });
+      const outcome = await r.json().catch(() => ({}));
+      return outcome.success ? jsonEarly({ ok: true }) : jsonEarly({ error: "verification failed" }, 403);
+    }
     if (url.pathname !== "/api/leads") return new Response("Not found", { status: 404 });
     const json = (obj, status = 200) =>
       new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json" } });
