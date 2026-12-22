@@ -14,7 +14,7 @@
       "sqft": null,
       "completion": null,
       "address": "Clarke neighbourhood, Milton, Ontario",
-      "description": "Creekview Collective by Branthaven — new family-sized 2 & 3 storey townhomes in Milton's Clarke neighbourhood. Up to 6 bedrooms, legal secondary apartment option, creekside backyards. Presentation centre now open at 9755 Derry Road W, Milton.",
+      "description": "Creekview Collective by Branthaven — new family-sized 2 & 3 storey townhomes in Milton's Clarke neighbourhood. Up to 6 bedrooms, legal secondary apartment option, creekside backyards.",
       "highlights": [
         "From $699,990",
         "Up to 6 bedrooms",
@@ -63,8 +63,8 @@
       "baths": null,
       "sqft": null,
       "completion": null,
-      "address": "2149 Courtice Rd, Courtice (sales centre 2561 Harmony Road North, Oshawa)",
-      "description": "Limited release now selling; single family homes & freehold traditional townhomes from $658,319. Designed for families and first-time buyers. Near highways, GO Transit, parks, schools and shopping. Sales centre 2561 Harmony Road North, Oshawa.",
+      "address": "2149 Courtice Rd, Courtice",
+      "description": "Limited release now selling; single family homes & freehold traditional townhomes from $658,319. Designed for families and first-time buyers. Near highways, GO Transit, parks, schools and shopping.",
       "highlights": [
         "Limited release now selling",
         "From $658,319",
@@ -113,8 +113,8 @@
       "baths": null,
       "sqft": null,
       "completion": null,
-      "address": "2847 Lake Shore Blvd W, Etobicoke (sales centre; site at Lake Shore Blvd W & Long Branch Ave)",
-      "description": "On sale now in South Etobicoke; stacked townhomes from the $400s* (*net of HST), 1–3 bedrooms. Three models: Sky Towns with rooftop terraces, Flats with balconies, Gardens with garden patios. Underground parking, elevators. Walkable Long Branch — parks, trails and lakeshore nearby; GO Transit + TTC streetcar to downtown Toronto. Eco-friendly community; site work underway. Sales centre 2847 Lake Shore Blvd W, Etobicoke.",
+      "address": "Lake Shore Blvd W & Long Branch Ave, Etobicoke",
+      "description": "On sale now in South Etobicoke; stacked townhomes from the $400s* (*net of HST), 1–3 bedrooms. Three models: Sky Towns with rooftop terraces, Flats with balconies, Gardens with garden patios. Underground parking, elevators. Walkable Long Branch — parks, trails and lakeshore nearby; GO Transit + TTC streetcar to downtown Toronto. Eco-friendly community; site work underway.",
       "highlights": [
         "Stacked townhomes from the $400s*",
         "Sky Towns rooftop terraces",
@@ -264,7 +264,7 @@
       "sqft": "1799-3340",
       "completion": null,
       "address": null,
-      "description": "Now selling; freehold towns from the $600s, detached from the $900s (prices exclude HST); 1,799–3,340 sq ft; no condo fees; sales office 272 First Road West, Stoney Creek.",
+      "description": "Now selling; freehold towns from the $600s, detached from the $900s (prices exclude HST); 1,799–3,340 sq ft; no condo fees.",
       "highlights": [
         "Freehold towns",
         "No condo fees",
@@ -338,8 +338,8 @@
       "baths": null,
       "sqft": null,
       "completion": null,
-      "address": "2561 Harmony Road North, Oshawa (sales centre)",
-      "description": "Urban townhomes from $399,900*, now selling; 2-bed 2-storey; sales centre 2561 Harmony Road North, Oshawa.",
+      "address": "Oshawa, Ontario",
+      "description": "Urban townhomes from $399,900*, now selling; 2-bed 2-storey.",
       "highlights": [
         "From $399,900*",
         "Now selling",
@@ -689,7 +689,7 @@
       "sqft": "1,483+",
       "completion": null,
       "address": "62 Nathalie St, Kitchener, Ontario",
-      "description": "Trussler West by Activa — Net Zero Ready single detached homes in Kitchener from $693,900 (price includes HST rebate for eligible buyers). Entry model The Cobalt: 3 beds, 1,483 sq ft. Sales centre now open.",
+      "description": "Trussler West by Activa — Net Zero Ready single detached homes in Kitchener from $693,900 (price includes HST rebate for eligible buyers). Entry model The Cobalt: 3 beds, 1,483 sq ft.",
       "highlights": [
         "Detached from $693,900*",
         "Price includes HST rebate",
@@ -789,7 +789,7 @@
       "sqft": "1,700-3,300",
       "completion": null,
       "address": "155 Guelph Ave, Cambridge, Ontario",
-      "description": "Cadence by Fusion Homes — detached homes on 30', 40' and 50' lots in Hespeler, Cambridge from $789,990 rebated price. Homes up to 3,300 sq ft. Model home and presentation centre now open.",
+      "description": "Cadence by Fusion Homes — detached homes on 30', 40' and 50' lots in Hespeler, Cambridge from $789,990 rebated price. Homes up to 3,300 sq ft.",
       "highlights": [
         "Detached from $789,990*",
         "30'/40'/50' lots",
