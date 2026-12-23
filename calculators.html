@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Calculators Ontario | Preconstruction Deals</title>
+<meta name="description" content="Free Ontario mortgage payment, land transfer tax, affordability and CMHC insurance calculators. Rough estimates only. Call 416-475-5056.">
+<link rel="canonical" href="https://www.preconstructiondeals.ca/calculators">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0a0a0b;color:#f3eee3}
+a{color:#e8cd8f}header,footer{padding:18px 5%;background:#111113;border-bottom:1px solid #333}footer{border-top:1px solid #333;border-bottom:0}
+header a{text-decoration:none;font-weight:700;margin-right:18px}.brand{font-size:20px;color:#fff}
+main{max-width:1100px;margin:auto;padding:36px 5% 60px}h1{font-size:clamp(30px,5vw,52px);margin:0 0 10px}h2{color:#e8cd8f}
+.sub{color:#cfc8b8;max-width:760px;line-height:1.6}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0}
+.tabs button,.calc button,.gate button{background:#c9a35c;color:#111;border:0;border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer}
+.tabs button{background:#222;color:#f3eee3;border:1px solid #444}.tabs button.on{background:#c9a35c;color:#111}
+.calc{display:none;background:#161618;border:1px solid #333;border-radius:16px;padding:24px}.calc.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}label{display:block;font-size:14px;color:#ddd5c2}
+input,select,textarea{width:100%;margin-top:6px;padding:12px;border-radius:8px;border:1px solid #444;background:#0f0f10;color:#fff;font-size:16px}
+.result{margin-top:20px;background:#1a1305;border:1px solid #c9a35c;border-radius:12px;padding:18px;line-height:1.7}
+.big{font-size:30px;font-weight:800;color:#e8cd8f}.locked{filter:blur(6px);user-select:none;pointer-events:none}
+.gate{display:none;margin-top:20px;background:#fff;color:#111;border-radius:16px;padding:24px}.gate.on{display:block}
+.gate h2{color:#111}.gate label{color:#333}.gate input,.gate textarea,.gate select{background:#fff;color:#111;border-color:#bbb}
+.msg{font-weight:700}.err{color:#b00020}.ok{color:#137333}.note{font-size:13px;color:#b6ae9c;line-height:1.6;margin-top:24px}
+.wa{display:inline-block;margin-top:12px;background:#25d366;color:#06280f;padding:12px 18px;border-radius:8px;font-weight:800;text-decoration:none}
+</style></head><body>
+<header><a class="brand" href="index.html">Preconstruction Deals</a><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="calculators.html">Calculators</a><a href="tel:+14164755056">416-475-5056</a></header>
+<main>
+<h1>Home Calculators</h1>
+<p class="sub">Mortgage payment, Ontario land transfer tax, affordability and CMHC insurance estimates for Ontario buyers. Enter your numbers, see your estimate, then submit any question and we will help you understand your options.</p>
+<div class="tabs">
+<button data-t="mortgage" class="on">Mortgage Payment</button><button data-t="ltt">Land Transfer Tax</button><button data-t="afford">Affordability</button><button data-t="cmhc">CMHC Insurance</button>
+</div>
+
+<section class="calc on" id="mortgage"><h2>Mortgage Payment Calculator</h2><div class="grid">
+<label>Home price ($) <input id="m-price" type="number" value="800000"></label>
+<label>Down payment ($) <input id="m-down" type="number" value="160000"></label>
+<label>Interest rate (% / year) <input id="m-rate" type="number" step="0.01" value="4.49"></label>
+<label>Amortization (years) <select id="m-amort"><option>20</option><option selected>25</option><option>30</option></select></label>
+</div><p><button onclick="calcMortgage()">Calculate payment</button></p><div class="result" id="m-result" hidden></div></section>
+
+<section class="calc" id="ltt"><h2>Ontario Land Transfer Tax Calculator</h2><div class="grid">
+<label>Home price ($) <input id="l-price" type="number" value="800000"></label>
+<label>Location <select id="l-loc"><option value="on">Ontario (outside Toronto)</option><option value="to">Toronto (Ontario + Toronto tax)</option></select></label>
+<label>First-time home buyer? <select id="l-ftb"><option value="0">No</option><option value="1">Yes</option></select></label>
+</div><p><button onclick="calcLTT()">Calculate tax</button></p><div class="result" id="l-result" hidden></div></section>
+
+<section class="calc" id="afford"><h2>Affordability Calculator</h2><div class="grid">
+<label>Household income ($ / year) <input id="a-income" type="number" value="150000"></label>
+<label>Monthly debts ($) <input id="a-debts" type="number" value="500"></label>
+<label>Down payment ($) <input id="a-down" type="number" value="150000"></label>
+<label>Interest rate (% / year) <input id="a-rate" type="number" step="0.01" value="4.49"></label>
+<label>Amortization (years) <select id="a-amort"><option>20</option><option selected>25</option><option>30</option></select></label>
+</div><p><button onclick="calcAfford()">Calculate affordability</button></p><div class="result" id="a-result" hidden></div></section>
+
+<section class="calc" id="cmhc"><h2>CMHC Insurance Calculator</h2><div class="grid">
+<label>Home price ($) <input id="c-price" type="number" value="800000"></label>
+<label>Down payment ($) <input id="c-down" type="number" value="80000"></label>
+<label>Amortization (years) <select id="c-amort"><option>20</option><option selected>25</option><option>30</option></select></label>
+</div><p><button onclick="calcCMHC()">Calculate CMHC premium</button></p><div class="result" id="c-result" hidden></div></section>
+
+<section class="gate" id="gate"><h2>Have a question about your result?</h2>
+<p>Submit your enquiry and we will get back to you. Your full calculator breakdown unlocks after submitting.</p>
+<form id="gate-form" novalidate>
+<div class="grid">
+<label>First name *<input name="firstname" required autocomplete="given-name"></label>
+<label>Email *<input name="email" type="email" required autocomplete="email"></label>
+<label>Mobile phone *<input name="mobilephone" type="tel" required autocomplete="tel"></label>
+<label>City *<input name="city" required placeholder="e.g. Brampton"></label>
+</div>
+<label style="margin-top:14px">Your question<textarea name="question" rows="3" placeholder="Ask anything about pricing, deposits, closing costs, incentives..."></textarea></label>
+<label aria-hidden="true" style="position:absolute;left:-9999px">Leave empty<input name="company_website" tabindex="-1" autocomplete="off"></label>
+<div class="turnstile-slot" style="margin:12px 0"></div>
+<button type="submit">Submit enquiry &amp; unlock breakdown</button>
+<p class="msg" id="gate-msg"></p>
+</form>
+<a class="wa" href="https://wa.me/14164755056" target="_blank" rel="noopener">Chat on WhatsApp 416-475-5056</a>
+</section>
+
+<p class="note"><strong>Disclaimer:</strong> These calculators provide rough estimates only for general information. They are not a mortgage approval, quote, tax advice, or guarantee. Rates, taxes, CMHC premiums, rebates and eligibility change and depend on your full situation. Please consult a licensed mortgage professional, lawyer and accountant before making decisions. We guide and coordinate your purchase and are not mortgage professionals.</p>
+</main>
+<footer><a href="index.html">Home</a> · <a href="projects.html">Projects</a> · <a href="calculators.html">Calculators</a> · <a href="privacy.html">Privacy Policy</a><p>Call / WhatsApp 416-475-5056</p></footer>
+<script>
+var HS_PORTAL="7505274",HS_FORM="dd298f47-3bd3-4a71-bfcf-954ad35df192",GATE_KEY="pd_lead",TURNSTILE_SITE_KEY="0x4AAAAAAG-oO-Gc7L0dHUqa";
+var lastSummary="",renderedAt=Date.now();
+function $(id){return document.getElementById(id)} function num(id){return parseFloat($(id).value)||0}
+function money(n){return "$"+Math.round(n).toLocaleString("en-CA")}
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+ document.querySelectorAll(".calc").forEach(function(x){x.classList.remove("on")});$(b.dataset.t).classList.add("on");}});
+function hasLead(){try{return !!localStorage.getItem(GATE_KEY)}catch(e){return false}}
+function showResult(id,headline,detail,summary){
+ lastSummary=summary;var el=$(id);el.hidden=false;
+ if(hasLead()){el.innerHTML='<div class="big">'+headline+'</div><div>'+detail+'</div>';}
+ else{el.innerHTML='<div class="big">'+headline+'</div><div class="locked">'+detail+'</div><p>Submit your enquiry below to unlock the full breakdown.</p>';
+  $("gate").classList.add("on");renderedAt=Date.now();renderTurnstile();
+  setTimeout(function(){$("gate").scrollIntoView({behavior:"smooth"})},300);}
+}
+function monthlyRate(annual){return Math.pow(1+annual/100/2,2/12)-1}
+function payment(principal,annual,years){var r=monthlyRate(annual),n=years*12;return r?principal*r/(1-Math.pow(1+r,-n)):principal/n}
+function calcMortgage(){var price=num("m-price"),down=num("m-down"),rate=num("m-rate"),yrs=+ $("m-amort").value;
+ var loan=Math.max(price-down,0),p=payment(loan,rate,yrs);
+ showResult("m-result",money(p)+" / month",
+  "Mortgage amount: "+money(loan)+"<br>Down payment: "+money(down)+" ("+(price?(down/price*100).toFixed(1):0)+"%)<br>Rate: "+rate+"% · Amortization: "+yrs+" years<br>Total of "+(yrs*12)+" monthly payments: "+money(p*yrs*12)+"<br>Estimated interest over amortization: "+money(p*yrs*12-loan)+"<br>Canadian mortgages compound semi-annually. Property tax, heating, condo fees and CMHC insurance (if down payment is under 20%) are extra.",
+  "Mortgage calculator: price "+money(price)+", down "+money(down)+", rate "+rate+"%, "+yrs+"yr, payment "+money(p)+"/mo");}
+function ltt(price){var b=[[55000,.005],[250000,.01],[400000,.015],[Infinity,.02]],tax=0,prev=0;
+ for(var i=0;i<b.length;i++){var amt=Math.min(price,b[i][0])-prev;if(amt>0)tax+=amt*b[i][1];prev=b[i][0];if(price<=b[i][0])break}return tax}
+function calcLTT(){var price=num("l-price"),tor=$("l-loc").value==="to",ftb=$("l-ftb").value==="1";
+ var on=ltt(price),to=tor?ltt(price):0,rebate=ftb?Math.min(on,4000)+(tor?Math.min(to,4475):0):0,total=on+to-rebate;
+ showResult("l-result",money(total)+" land transfer tax",
+  "Ontario tax: "+money(on)+(tor?"<br>Toronto tax: "+money(to):"")+(ftb?"<br>First-time buyer rebate estimate: −"+money(rebate):"")+"<br>Total payable on closing: "+money(total)+"<br>First-time buyer rebates have eligibility rules and maximums (Ontario $4,000, Toronto $4,475). New-home HST and other closing costs are separate.",
+  "LTT calculator: price "+money(price)+", "+(tor?"Toronto":"Ontario")+", first-time "+(ftb?"yes":"no")+", tax "+money(total));}
+function calcAfford(){var inc=num("a-income"),debts=num("a-debts"),down=num("a-down"),rate=num("a-rate"),yrs=+$("a-amort").value;
+ var stress=Math.max(rate+2,5.25),monthlyInc=inc/12;
+ // GDS 35% incl. est. tax/heat/condo at 1.5% of price/yr approx via iteration; TDS 42%
+ var maxLoan=0;
+ for(var loan=10000;loan<3000000;loan+=5000){var price=loan+down,p=payment(loan,stress,yrs),other=price*0.015/12;
+  if(p+other<=monthlyInc*0.35&&p+other+debts<=monthlyInc*0.42)maxLoan=loan;else break}
+ var price2=maxLoan+down,pay=payment(maxLoan,rate,yrs);
+ showResult("a-result","Up to about "+money(price2),
+  "Estimated maximum mortgage: "+money(maxLoan)+"<br>Down payment: "+money(down)+"<br>Payment at your rate ("+rate+"%): "+money(pay)+" / month<br>Qualifying (stress-test) rate used: "+stress.toFixed(2)+"%<br>Based on GDS 35% / TDS 42% with an estimate for property tax, heating and condo fees. Lenders use verified income, credit, actual tax/condo figures and the stress test, so your approved amount may differ.",
+  "Affordability calculator: income "+money(inc)+", debts "+money(debts)+"/mo, down "+money(down)+", max price approx "+money(price2));}
+function calcCMHC(){var price=num("c-price"),down=num("c-down"),yrs=+$("c-amort").value,loan=Math.max(price-down,0);
+ var ltv=price?loan/price*100:0,rate=0;
+ if(down<price*0.20){rate=ltv>90?4.00:ltv>85?3.10:ltv>80?2.80:0}
+ var premium=loan*rate/100;
+ showResult("c-result",premium?money(premium)+" CMHC premium":"No CMHC premium estimated",
+  "Mortgage before insurance: "+money(loan)+"<br>Loan-to-value: "+ltv.toFixed(1)+"%<br>Premium rate used: "+rate.toFixed(2)+"%<br>Premium is usually added to your mortgage: new balance "+money(loan+premium)+"<br>Insurance is generally required when down payment is under 20% on homes up to $1.5M. 30-year amortization for insured mortgages is limited to eligible first-time buyers and new builds. Premiums and eligibility are set by the insurer.",
+  "CMHC calculator: price "+money(price)+", down "+money(down)+", LTV "+ltv.toFixed(1)+"%, premium "+money(premium));}
+function renderTurnstile(){var slot=document.querySelector(".turnstile-slot");if(!slot||slot.dataset.r)return;
+ function draw(){if(window.turnstile&&!slot.dataset.r){slot.dataset.r="1";turnstile.render(slot,{sitekey:TURNSTILE_SITE_KEY,appearance:"interaction-only",theme:"light"})}}
+ if(window.turnstile){draw();return}
+ var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=draw;document.head.appendChild(s);}
+$("gate-form").addEventListener("submit",function(e){e.preventDefault();
+ var fd=new FormData(e.target),msg=$("gate-msg");
+ function val(n){return String(fd.get(n)||"").trim()}
+ var name=val("firstname"),email=val("email"),phone=val("mobilephone"),city=val("city"),q=val("question");
+ function fail(t){msg.textContent=t;msg.className="msg err"}
+ if(name.length<2)return fail("Please enter your real first name.");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||/(mailinator|tempmail|yopmail|guerrillamail|10minutemail)/i.test(email))return fail("Please enter a valid email address.");
+ var d=phone.replace(/\D/g,"");if(d.length===11&&d[0]==="1")d=d.slice(1);
+ if(d.length!==10||!/^[2-9]/.test(d))return fail("Please enter a valid 10-digit mobile number.");
+ if(city.length<2)return fail("Please type your city.");
+ if(val("company_website")||Date.now()-renderedAt<3000)return fail("Please check your details and try again.");
+ if(!val("cf-turnstile-response"))return fail("Please complete the security check and try again.");
+ var btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="Submitting...";
+ var fields=[["firstname",name],["email",email],["mobilephone",phone],["city",city],
+  ["interest","VIP release Appointment"],
+  ["message","Calculator enquiry — "+lastSummary+(q?" | Question: "+q:"")]]
+  .map(function(f){return{objectTypeId:"0-1",name:f[0],value:f[1]}});
+ var hutk=(document.cookie.match(/hubspotutk=([^;]+)/)||[])[1];
+ var payload={fields:fields,context:{pageUri:location.href,pageName:"Calculator enquiry — "+lastSummary}};
+ if(hutk)payload.context.hutk=hutk;
+ fetch("https://api.hsforms.com/submissions/v3/integration/submit/"+HS_PORTAL+"/"+HS_FORM,
+  {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+ .then(function(r){if(!r.ok)throw new Error();try{localStorage.setItem(GATE_KEY,"1")}catch(x){}
+  msg.textContent="Thanks! Your enquiry is submitted and your breakdown is unlocked above.";msg.className="msg ok";
+  document.querySelectorAll(".locked").forEach(function(el){el.classList.remove("locked")});
+  document.querySelectorAll(".result p").forEach(function(el){if(/unlock/i.test(el.textContent))el.remove()});})
+ .catch(function(){btn.disabled=false;btn.textContent="Submit enquiry & unlock breakdown";
+  fail("Something went wrong. Please call or WhatsApp 416-475-5056.")});
+});
+</script>
+<script>var Tawk_API=Tawk_API||{},Tawk_LoadStart=new Date();(function(){var s1=document.createElement("script");s1.async=true;s1.src='https://embed.tawk.to/6b259967f1142243cdef7002/default';s1.charset='UTF-8';s1.setAttribute('crossorigin','*');document.head.appendChild(s1)})();</script>
+</body></html>
