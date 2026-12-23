@@ -119,7 +119,7 @@
   // TURNSTILE_VERIFY_URL: optional Worker endpoint that checks the token with
   // the SECRET key server-side (see worker/turnstile-worker.js). Set it when
   // that Worker is deployed; never put the secret key in this file.
-  var TURNSTILE_SITE_KEY = "";
+  var TURNSTILE_SITE_KEY = "0x4AAAAAAG-oO-Gc7L0dHUqa";
   var TURNSTILE_VERIFY_URL = "";
 
   // ANTISPAM-VALIDATION-START (pure functions, unit-tested)
