@@ -6,6 +6,16 @@
   "use strict";
   var params = new URLSearchParams(window.location.search);
 
+  // Project-count rule (Jas, 2026-12-26): visible counts auto-update from
+  // projects.json whenever projects are added/removed. Static meta/schema
+  // wording must be updated to the same number in the same deploy.
+  if (document.querySelector("[data-project-count]")) {
+    fetch("projects.json").then(function(r){return r.json();}).then(function(d){
+      var n=(Array.isArray(d)?d:(d.projects||[])).length;
+      if(n) document.querySelectorAll("[data-project-count]").forEach(function(el){el.textContent=n;});
+    }).catch(function(){});
+  }
+
   function money(n) { return "$" + n.toLocaleString("en-CA"); }
 
   function priceLabel(p) {
