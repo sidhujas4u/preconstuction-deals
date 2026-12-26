@@ -1,14 +1,14 @@
 # Preconstruction Deals — Cloudflare Pages site
 
 A complete static website (HTML/CSS/JS only, no build step, no backend) with the
-same 50 projects as the Builders Property Hub site. All prices, dates and facts
+same 90 projects as the Builders Property Hub site. All prices, dates and facts
 come from the builder-verified project data — nothing invented.
 
 ## What's in this folder
-- `index.html` — homepage (hero, property types, all 50 projects, testimonials, contact)
-- `projects.html` — browse all 50 projects, filter by city or type
+- `index.html` — homepage (hero, property types, all 90 projects, testimonials, contact)
+- `projects.html` — browse all 90 projects, filter by city or type
 - `project.html?id=<slug>` — project detail page (reads `projects.json`)
-- `projects.json` — all 50 projects (slug, name, city, type, builder, status, prices, beds/baths/sqft, completion, address, description, highlights, cover)
+- `projects.json` — all 90 projects (slug, name, city, type, builder, status, prices, beds/baths/sqft, completion, address, description, highlights, cover)
 - `styles.css`, `app.js` — styling and the city/type filter + detail-page logic
 - `images/` — project covers, logo, hero and property-type photos
 
@@ -20,7 +20,7 @@ come from the builder-verified project data — nothing invented.
    Cloudflare. Give the project a name (e.g. `preconstruction-deals`), then
    **Deploy**. You will get a free address like
    `https://preconstruction-deals.sidhujas4u.workers.dev`. Open it and check the
-   50 projects load.
+   90 projects load.
 3. **Connect your domain:** once the domain is purchased, in the Cloudflare
    project go to **Custom domains → Set up a custom domain** and enter the new
    domain. Cloudflare will show you a CNAME record to add.
@@ -32,7 +32,7 @@ come from the builder-verified project data — nothing invented.
    it). Masking is what caused the blank page on the other site — the domain must
    point at Cloudflare, not forward elsewhere.
 6. **Verify:** open the new domain on your phone — the site should load with all
-   50 projects. The address bar stays on the new domain.
+   90 projects. The address bar stays on the new domain.
 
 ## Admin (edit projects yourself)
 The site has a Decap CMS admin panel: open `/admin/` on the live site and
@@ -111,3 +111,6 @@ projects synced from Builders Property Hub on 2026-12-16).
       Here" set 2026-12-16 (from Jas's profile cover). Hero video logo is
       a transparent watermark, no black box (Jas, 2026-12-16).
 - [ ] Leads Worker: KV namespace, ADMIN_TOKEN secret, route, deploy (above).
+
+## Project-count rule (Jas, 2026-12-26)
+Whenever projects are added/removed, update the project-count number everywhere in the same deploy: meta/OG/Twitter descriptions, schema, hero/FAQ/gate wording, city-page browse-all links, and sitemap. Visible counts marked `data-project-count` (and stat counters) auto-update from projects.json/PROJECTS.length; static meta/schema cannot, so change those numbers manually to match. Current count: 90.
