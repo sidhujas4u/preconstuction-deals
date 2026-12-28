@@ -91,8 +91,8 @@ Setup:
 Admin → **Landing Pages** edits `landing-pages.json`. Each entry is live at
 `lp.html?id=<slug>` when Active is on (hero, price, bullets, lead form,
 WhatsApp/call). One inactive example entry is seeded — edit or delete it.
-Property uploads stay in Admin → **Projects** (edits `projects.json`, 43
-projects synced from Builders Property Hub on 2026-12-16).
+Property uploads stay in Admin → **Projects** (edits `projects.json`, 155
+projects synced from Builders Property Hub).
 
 ### Remaining TODOs before launch
 - [ ] GitHub repo `sidhujas4u/preconstruction-deals` + push this folder
