@@ -114,3 +114,12 @@ projects synced from Builders Property Hub).
 
 ## Project-count rule (Jas, 2026-12-26)
 Whenever projects are added/removed, update the project-count number everywhere in the same deploy: meta/OG/Twitter descriptions, schema, hero/FAQ/gate wording, city-page browse-all links, and sitemap. Visible counts marked `data-project-count` (and stat counters) auto-update from projects.json/PROJECTS.length; static meta/schema cannot, so change those numbers manually to match. Current count: 155.
+
+## All-websites update rule (Jas, 2026-12-28)
+From now on, whenever projects are added/removed or project data/counts
+change, update ALL FOUR websites in the same go — builderspropertyhub.ca,
+preconstructiondeals.ca, jassellsprecon.ca and jassells.ca — including
+count wording everywhere and each sitemap, then deploy and verify all four
+live. Do not update only some sites unless Jas explicitly scopes it to
+specific site(s) for that batch. (Brand separation still applies: each
+site keeps its own branding, forms, chat and gate style.)
