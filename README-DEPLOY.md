@@ -123,3 +123,11 @@ count wording everywhere and each sitemap, then deploy and verify all four
 live. Do not update only some sites unless Jas explicitly scopes it to
 specific site(s) for that batch. (Brand separation still applies: each
 site keeps its own branding, forms, chat and gate style.)
+
+## Cover image rule — no logos/signs (Jas, 2026-12-28)
+Project cover images must be simple plain images only: NO realtor/brokerage
+logos or signs (incl. REALTOR® "R" logo, brokerage watermarks/names),
+no builder/project marketing posters, names or price text baked in.
+Audit every new cover (corners + bottom watermark) before adding; crop or
+replace with a plain image/placeholder if any logo/sign/text appears.
+Apply on all four websites in the same go.
