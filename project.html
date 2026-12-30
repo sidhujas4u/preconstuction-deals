@@ -121,6 +121,7 @@ var WA_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c
 function ensureWhatsApp(){
   var a=document.querySelector('.wa-float');
   if(!a){a=document.createElement('a');a.className='wa-float';a.href='https://wa.me/14164755056';document.body.appendChild(a);}
+  if(a.parentNode!==document.body)document.body.appendChild(a);
   if(!/wa\.me\/14164755056/.test(a.getAttribute('href')||''))a.href='https://wa.me/14164755056';
   a.target='_blank';a.rel='noopener';
   if(!a.getAttribute('aria-label'))a.setAttribute('aria-label','Chat on WhatsApp');
