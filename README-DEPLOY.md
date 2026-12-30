@@ -131,3 +131,23 @@ no builder/project marketing posters, names or price text baked in.
 Audit every new cover (corners + bottom watermark) before adding; crop or
 replace with a plain image/placeholder if any logo/sign/text appears.
 Apply on all four websites in the same go.
+
+## Anonymous lead-form funnel tracking (Jas, 2026-12-30)
+Counts only — NO partial personal-info capture. Events: `view` (lead form
+became visible / gate opened), `started` (first real field input),
+`submitted` (HubSpot submissions API returned OK — not just a click).
+Deduped per browser session per page+form+project. Stored as aggregate
+counters by date (America/Toronto) / site / event / form / page / project
+slug in Cloudflare KV (`FUNNEL_KV`, bound in the jassells Worker, which
+hosts the shared endpoint `POST https://www.jassells.ca/api/funnel`;
+site is derived from the Origin allowlist of the 4 sites + www).
+No name/phone/email/IP/user-agent/fingerprint is sent or stored.
+Snippet marker: `jas-funnel-v20261230` (app.js + calculators.html on the
+3 brand sites; inline in index.html on jassellsprecon.ca and jassells.ca).
+Report: `GET https://www.jassells.ca/api/funnel/report?days=7` with header
+`X-Funnel-Key` — key is NOT in any repo; Muse keeps it in the private
+local file `~/workspace/cloudflare-site/funnel-private/report-key.txt`
+(worker stores only its SHA-256). Jas: just ask Muse "form funnel report
+last 7 days" for view/started/submitted + drop-off per site.
+Limits: ad-blockers/privacy browsers may block beacons; counts are
+directional, and a session that submits then starts again counts once.
