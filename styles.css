@@ -328,3 +328,7 @@ button.type-card { border: 0; padding: 0; font: inherit; cursor: pointer; width:
 .seo-faq h3 { margin-top: 1.4rem; font-size: 1.15rem; }
 .seo-other { margin-top: 2rem; font-size: .92rem; line-height: 1.9; }
 .footer-cities { font-size: .9rem; line-height: 1.55; }
+
+/* jas-chat-distinguish-v20261229 */
+.wa-float{left:16px!important;right:auto!important;background:#25D366!important}
+#jas-live-chat-btn{background:#111111!important;color:#f5c542!important;border:2px solid #c9a227!important}
