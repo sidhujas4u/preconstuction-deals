@@ -151,3 +151,17 @@ local file `~/workspace/cloudflare-site/funnel-private/report-key.txt`
 last 7 days" for view/started/submitted + drop-off per site.
 Limits: ad-blockers/privacy browsers may block beacons; counts are
 directional, and a session that submits then starts again counts once.
+
+## Quick Links + filter counts rule (Jas, 2027-01-01)
+Footer Quick Links (Projects by City / City Deals) show live project counts
+per major city and per type, matching the city/type filter dropdown counts
+exactly (e.g. All cities (155), Toronto (12), Townhouse (65)). Both are
+computed in JS from the same project data (projects.json on the 3 brand
+sites, PROJECTS on jassells.ca; marker jas-quick-links-v20270101), so they
+auto-update together whenever projects are added/removed — in the same
+all-four-websites deploy, verify Quick Links + dropdown counts still match
+on all 4 sites (root + www, mobile). Major cities = cities with 2+ projects
+plus Barrie, busiest first; cities with a dedicated city page link there,
+others link to the filtered browse view. If a new city reaches 2+ projects
+it appears automatically; add a dedicated city page only as a separate SEO
+decision. Brand separation still applies (own label/links per site).
