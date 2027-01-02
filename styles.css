@@ -332,3 +332,8 @@ button.type-card { border: 0; padding: 0; font: inherit; cursor: pointer; width:
 /* jas-chat-distinguish-v20261229 */
 .wa-float{left:16px!important;right:auto!important;background:#25D366!important}
 #jas-live-chat-btn{background:#111111!important;color:#f5c542!important;border:2px solid #c9a227!important}
+
+/* Quick Links footer counts (Jas, 2027-01-01) */
+.quick-links-list{display:grid;grid-template-columns:1fr 1fr;gap:.15rem .9rem}
+.quick-links-list a{display:block}
+@media (max-width:640px){.quick-links-list{grid-template-columns:1fr 1fr}}
